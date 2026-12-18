@@ -2,7 +2,7 @@
    Generate Code / Scan Code (not in this app). Notes and saved profiles stay on this device (localStorage).
    Camera scans use this app's scanner (App.scan). */
 (function(){
-  const PRE='cargrTools_';
+  const PRE=(((window.APP_CONFIG&&APP_CONFIG.customer)||'cust').toLowerCase())+'Tools_';
   window.LWHStorage = window.LWHStorage || {
     get(k,d){ try{ const v=localStorage.getItem(PRE+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
     set(k,v){ try{ localStorage.setItem(PRE+k,JSON.stringify(v)); }catch(e){} }
@@ -10,7 +10,7 @@
   // This app prints only #printArea: copy the tool's summary page there, print, then clear it.
   window.toolsPrint = function(out){
     const area=document.getElementById('printArea'); if(!area||!out) return window.print();
-    area.innerHTML=out.innerHTML; const old=document.title; document.title='Carswell-OEI - Warehouse Tools';
+    area.innerHTML=out.innerHTML; const old=document.title; document.title=((window.APP_CONFIG&&APP_CONFIG.fileBase)||'LWH')+' - Warehouse Tools';
     const done=()=>{ area.innerHTML=''; out.innerHTML=''; document.title=old; window.removeEventListener('afterprint',done); };
     window.addEventListener('afterprint',done); window.print();
   };

@@ -1,5 +1,5 @@
 /* Cube Calculator (Warehouse Tools): L x W x H x Qty per line, totalled in cubic feet.
-   Carswell pays freight by cube. Lines and settings stay on this device (LWHStorage). */
+   For customers who pay freight by cube. Lines and settings stay on this device (LWHStorage). */
 (function () {
   'use strict';
   const el = (id) => document.getElementById(id);
@@ -112,7 +112,7 @@
       if (t.cost !== null) out.push(['Estimated freight', '', '', '', '', t.cost.toFixed(2)].map(q).join(','));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([out.join('\r\n')], { type: 'text/csv' }));
-      a.download = 'Carswell-OEI Cube ' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.download = ((window.APP_CONFIG && APP_CONFIG.fileBase) || 'LWH') + ' Cube ' + new Date().toISOString().slice(0, 10) + '.csv';
       document.body.appendChild(a); a.click(); a.remove();
       window.LWHUI.toast('CSV downloaded');
     };
@@ -121,7 +121,7 @@
       const th = 'style="text-align:left;border-bottom:2px solid #000;padding:5px"', td = 'style="padding:5px;border-bottom:1px solid #999"';
       const body = rows.map((r, i) => { const c = lineCuFt(r); return c > 0 ? `<tr><td ${td}>${esc(r.desc || 'Line ' + (i + 1))}</td><td ${td}>${dim(r.l)}</td><td ${td}>${dim(r.w)}</td><td ${td}>${dim(r.h)}</td><td ${td}>${esc(r.qty)}</td><td ${td}>${fmt(c)}</td></tr>` : ''; }).join('');
       out.innerHTML = `<div class="checklist-page">
-        <h1 style="font-size:22px;margin:0 0 4px">Carswell-OEI Cube Summary</h1>
+        <h1 style="font-size:22px;margin:0 0 4px">${esc((window.APP_CONFIG && APP_CONFIG.fileBase) || "LWH")} Cube Summary</h1>
         <p style="color:#555;font-size:12px;margin:0 0 14px">Generated ${new Date().toLocaleString()}${el('cubeRoundUp').checked ? ' · dimensions rounded up to the next whole ' + u : ''}</p>
         <table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th ${th}>Description</th><th ${th}>L (${u})</th><th ${th}>W (${u})</th><th ${th}>H (${u})</th><th ${th}>Qty</th><th ${th}>Cu Ft</th></tr></thead><tbody>${body}</tbody></table>
         <p style="font-size:20px;font-weight:900;margin-top:14px">Total: ${fmt(t.cuft)} cu ft &nbsp;·&nbsp; ${fmt(t.pieces, 0)} pieces</p>
