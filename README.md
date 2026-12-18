@@ -1,0 +1,50 @@
+# Carswell-OEI Inventory (LWH) - customer app v3
+
+PIN-protected inventory PWA for Carswell-OEI (zero-turn mowers), WMS customer code **CARGR**, at Logistics Warehouse.
+Same template as the CFMoto / Nissan apps (`LWH_CFMoto_Inventory`), same LWH Logistics look (red `#C41230` band, black
+block). Carswell users only ever see CARGR data. Went live 2026-12-18.
+
+Live at `https://carswell.logisticswarehouse.net` once the DNS record is in (GitHub Pages URL works too; both are allowed
+by the backend).
+
+## Tabs
+| Tab | What it does |
+|---|---|
+| Dashboard | Find-anything search, pallets on hand, latest day in / out, last 14 days, top items |
+| Inventory | Smart search, click a row for every field and its tag. Excel / PDF download |
+| Transactions | Loads and pallets in / out by shipper / consignee, up to 92 days, Excel download. Dock photos on loads |
+| Cycle Counts | Same as the Nissan / Trane / Franklin / CFMoto apps (LWH and admin run them; customers see results) |
+| 4x6 Tags | One 4x6 label per pallet, Serial Number as the large barcode (falls back to Control #) |
+| Users | Admins only: add users, change PINs, roles, turn users off |
+
+## Fields
+Labels, always-shown columns, the tag layout and tabs live in Supabase `cust_app_customers.v3` for `CARGR`.
+Starting labels (change them there once real Carswell receipts are in the WMS; no redeploy needed):
+
+| App label | WMS field |
+|---|---|
+| Item # / Description / Qty | ItemNm / ItemDesc / Qty |
+| Serial Number | Comments (`customer_id`); the column hides itself until serials are entered at receiving |
+| Lot # | LotNum (`lot_number`) |
+| Date Received / Age | as in every LWH app |
+| Bay / Warehouse / Control # / INV Receipt / Bill-To Ref | as in every LWH app |
+
+## Daily email
+`gas/Code.gs` is the Google Apps Script that emails the daily inventory + transactions report (HTML summary + Excel
+with On Hand, Received, Shipped tabs). It calls the Supabase function `cust_email_report('CARGR', key, date)`.
+The key is NOT in this repo: it lives in the script's Script Properties (`CARGR_KEY`). Its hash is in `cust_email_keys`.
+
+## How it fits together
+| Piece | Where |
+|---|---|
+| PWA (this repo) | GitHub Pages, `carswell.logisticswarehouse.net` |
+| `customer-app-v3` edge function | Supabase LWH Companion (shared with Nissan / CFMoto). Source: `supabase/functions/customer-app-v3` |
+| Inventory / transactions | hourly `RunInventoryPipeline.ps1` (same as every customer) |
+| Daily email | Apps Script (`gas/Code.gs`), time trigger |
+
+## Roles
+Customer (inventory, transactions, tags, count results), LWH (also runs cycle counts), Admin (also the Users tab).
+PINs are exactly 6 digits and unique within the app; there is always at least one admin.
+
+## Version
+1.0.0 (2026-12-18): first release, from the CFMoto 3.6.0 template. Bump `CACHE` in `sw.js` on every release.

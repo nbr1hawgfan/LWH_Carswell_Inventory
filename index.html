@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C41230">
+<meta name="robots" content="noindex, nofollow">
+<title>Inventory</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- Sign in -->
+<main id="login" class="login" hidden>
+  <div class="login-card">
+    <div class="badge big">LWH</div>
+    <h1 id="loginTitle">Inventory</h1>
+    <p class="muted">Logistics Warehouse, Inc. &middot; <span id="loginAcct">Carswell-OEI</span> account</p>
+    <label for="pin">Enter your 6-digit PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
+    <button id="loginBtn" class="btn primary wide">Sign in</button>
+    <p id="loginMsg" class="msg" role="alert"></p>
+  </div>
+</main>
+
+<!-- App -->
+<div id="app" hidden>
+  <header class="masthead">
+    <div class="mast-red">
+      <div class="badge">LWH</div>
+      <div class="mast-text">
+        <h1><span id="appTitle">Inventory</span><span id="mastAcct" class="mast-acct">Carswell-OEI</span></h1>
+        <p id="asOf" class="as-of">Logistics Warehouse, Inc.</p>
+      </div>
+    </div>
+    <div class="mast-black">
+      <div class="wx" id="wx" aria-live="polite">
+        <span id="wxTime" class="wx-time"></span>
+        <span id="wxNow" class="wx-now"></span>
+        <span id="wxDay" class="wx-day"></span>
+      </div>
+      <div class="who">
+        <span id="userName"></span><span id="roleTag" class="role-tag" hidden>LWH</span>
+        <button id="logoutBtn" class="link-btn">Sign out</button>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
+    <button class="tab" data-tab="inventory" role="tab">Inventory</button>
+    <button class="tab" data-tab="items" role="tab">Items</button>
+    <button class="tab" data-tab="transactions" role="tab">Transactions</button>
+    <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden>Open Orders</button>
+    <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
+    <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>History</button>
+    <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden>4x6 Tags</button>
+    <button class="tab" data-tab="users" role="tab" id="usersTab" hidden>Users</button>
+  </nav>
+
+  <div class="page">
+
+    <!-- ============ Dashboard ============ -->
+    <section class="panel" id="tab-dashboard">
+      <div class="hero-search">
+        <label for="dq" class="hero-label">Find anything</label>
+        <div class="suggest-wrap">
+          <input id="dq" type="search" autocomplete="off" placeholder="Control #, Return Auth, serial, VIN, item, bay, dealer code...">
+          <div id="dqSuggest" class="suggest" hidden></div>
+        </div>
+        <button id="dqBtn" class="btn primary">Search</button>
+      </div>
+      <p class="tips" id="dashTips">Paste a list of IDs to look them all up at once. Try <code>serial:X428</code>, <code>vin:3N1AB7</code>, <code>dealer:5931</code>, <code>cat:engines</code> or <code>bay:E0*</code>.</p>
+
+      <section class="totals" id="totals">
+        <div><span class="num" id="tPallets">-</span><span class="lbl"><span data-term="Units">Pallets</span> on hand</span></div>
+        <div id="tQtyBox"><span class="num" id="tQty">-</span><span class="lbl">Total quantity</span></div>
+        <div id="tTodayBox" hidden><span class="num" id="tToday">-</span><span class="lbl" id="tTodayLbl">In / out, latest day</span></div>
+        <div><span class="num" id="tItems">-</span><span class="lbl">Item numbers</span></div>
+        <div><span class="num" id="tBays">-</span><span class="lbl">Bays in use</span></div>
+      </section>
+
+      <div class="cards">
+        <article class="card" id="cardCounts" hidden>
+          <h2>Cycle counts</h2>
+          <div id="dashCounts"></div>
+        </article>
+        <article class="card" id="cardCats" hidden>
+          <h2>By category</h2>
+          <div id="dashCats" class="hbars"></div>
+        </article>
+        <article class="card" id="cardAging">
+          <h2>Inventory age</h2>
+          <div id="dashAging" class="hbars"></div>
+        </article>
+        <article class="card">
+          <h2>Last 14 days</h2>
+          <div id="dashActivity"></div>
+        </article>
+        <article class="card wide">
+          <div class="card-head">
+            <h2>Top items by <span data-term="units">pallets</span></h2>
+            <button class="btn small" data-goto="items">All items</button>
+          </div>
+          <div class="table-wrap short"><table id="dashTop"><thead><tr>
+            <th>Item #</th><th>Description</th><th class="r" data-term="Units">Pallets</th><th class="r">Qty</th><th class="r">Bays</th><th class="r">Oldest (days)</th>
+          </tr></thead><tbody></tbody></table></div>
+        </article>
+        <article class="card wide" id="cardItemColors" hidden>
+          <div class="card-head">
+            <h2>On hand by item and <span id="icColorTerm">color</span></h2>
+            <input id="icFilter" class="ic-filter" type="search" placeholder="Filter" aria-label="Filter item and color totals">
+          </div>
+          <div class="table-wrap"><table id="dashItemColors"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+          <p class="hint">Select a number to see those units.</p>
+        </article>
+        <article class="card wide" id="cardOrigins" hidden>
+          <h2>On hand by origin</h2>
+          <div id="dashOrigins" class="hbars"></div>
+        </article>
+        <article class="card" id="cardAreas" hidden>
+          <h2>By area</h2>
+          <div id="dashAreas" class="hbars"></div>
+        </article>
+        <article class="card wide" id="cardLocs" hidden>
+          <h2>By warehouse</h2>
+          <div id="dashLocs" class="hbars"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ Inventory ============ -->
+    <section class="panel" id="tab-inventory" hidden>
+      <div class="toolbar">
+        <div class="suggest-wrap grow">
+          <textarea id="q" rows="1" autocomplete="off" placeholder="Search, or paste a list of IDs, item numbers or bays"></textarea>
+          <div id="qSuggest" class="suggest" hidden></div>
+        </div>
+        <select id="loc" aria-label="Warehouse"><option value="ALL">All warehouses</option></select>
+        <button id="searchBtn" class="btn primary">Search</button>
+        <button id="clearBtn" class="btn">Clear</button>
+      </div>
+      <details class="help">
+        <summary>Search tips</summary>
+        <ul>
+          <li><strong>Several words</strong> must all match: <code>jatco cocoon</code></li>
+          <li><strong>Paste a list</strong> of Control #s, Return Auths, serials, VINs, INV receipts, item numbers or bays (one per line, or separated by spaces or commas). Anything not found is listed.</li>
+          <li id="filterTips"><strong>Field filters:</strong> <code>item:</code> <code>bay:</code> <code>area:</code> <code>ctrl:</code> (Control #) <code>ra:</code> (Return Auth) <code>serial:</code> <code>vin:</code> <code>chassis:</code>
+            <code>dealer:</code> <code>fcfs:</code> <code>miles:</code> <code>cat:</code> <code>vendor:</code> <code>rcv:</code> (INV receipt) <code>ref:</code> <code>desc:</code></li>
+          <li><strong>Wildcards:</strong> <code>bay:E0*</code> finds bays E01 to E09. <strong>Age:</strong> <code>age&gt;180</code> or <code>age&lt;30</code> (days)</li>
+          <li><strong>Quotes</strong> keep an item number with spaces together: <code>"SPHFGS6 000 X"</code></li>
+        </ul>
+      </details>
+      <div id="notFound" class="filter-bar warn" hidden></div>
+      <div class="result-bar">
+        <p id="invInfo" class="info"></p>
+        <div class="result-actions">
+          <button id="countTheseBtn" class="btn" hidden>Request a count of these</button>
+          <button id="printPalletsBtn" class="btn">Print barcode list</button>
+          <button id="tagTheseBtn" class="btn" hidden>Print 4x6 tags</button>
+          <button id="exportBtn" class="btn red-outline">Export to Excel</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="invTable"><thead></thead><tbody></tbody></table></div>
+      <div class="pager">
+        <button id="prevBtn" class="btn">Previous</button>
+        <span id="pageInfo"></span>
+        <button id="nextBtn" class="btn">Next</button>
+      </div>
+    </section>
+
+    <!-- ============ Items ============ -->
+    <section class="panel" id="tab-items" hidden>
+      <div class="toolbar">
+        <input id="itemFilter" type="search" placeholder="Filter by item #, model or description">
+        <select id="itemShip" hidden aria-label="Ships to">
+          <option value="">Ships to: all</option><option value="EVERYWHERE">Everywhere</option><option value="CALIFORNIA">California only</option><option value="NOT ON ITEM LIST">Not on item list</option>
+        </select>
+        <label class="inline" id="itemAllWrap" hidden><input type="checkbox" id="itemAll"> Include listed items with none on hand</label>
+        <button id="itemPrintBtn" class="btn">Print item barcodes</button>
+        <button id="itemExportBtn" class="btn red-outline">Export to Excel</button>
+      </div>
+      <p id="itemInfo" class="info"></p>
+      <div id="itemShipSum" class="ship-sum" hidden></div>
+      <div class="table-wrap"><table id="itemTable">
+        <thead><tr>
+          <th data-sort="item_number">Item #</th>
+          <th data-sort="description">Item Description</th>
+          <th data-sort="category">Category</th>
+          <th data-sort="ship_to" class="ship-col" hidden>Ships To</th>
+          <th data-sort="pallets" class="r" data-term="Units">Pallets</th>
+          <th data-sort="qty" class="r">Qty</th>
+          <th data-sort="bays" class="r">Bays</th>
+          <th data-sort="oldest">Oldest Received</th>
+          <th data-sort="max_age" class="r">Oldest Age (Days)</th>
+          <th></th>
+        </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ============ Transactions ============ -->
+    <section class="panel" id="tab-transactions" hidden>
+      <div class="toolbar">
+        <label class="inline">From <input id="txFrom" type="date"></label>
+        <label class="inline">To <input id="txTo" type="date"></label>
+        <select id="txDir" aria-label="Direction">
+          <option value="ALL">Inbound and outbound</option>
+          <option value="Inbound">Inbound only</option>
+          <option value="Outbound">Outbound only</option>
+        </select>
+        <button id="txBtn" class="btn primary">Show</button>
+        <button id="txExportBtn" class="btn red-outline">Export to Excel</button>
+      </div>
+      <div class="quick">
+        <button class="chip" data-days="0">Today</button>
+        <button class="chip" data-days="1">Yesterday</button>
+        <button class="chip" data-days="7">Last 7 days</button>
+        <button class="chip" data-days="30">Last 30 days</button>
+        <button class="chip" data-days="90">Last 90 days</button>
+      </div>
+      <p class="info small-note">Up to 92 days per search.</p>
+      <div class="tx-totals" id="txTotals"></div>
+      <div class="tx-search">
+        <input id="txQ" type="search" placeholder="Find in these transactions: item #, bill-to ref, INV receipt, LWH ID, Customer ID, shipper" aria-label="Find in transactions">
+      </div>
+      <div class="seg" id="txSeg">
+        <button class="seg-btn active" data-view="loads">Loads</button>
+        <button class="seg-btn" data-view="pallets" data-term="Units">Pallets</button>
+        <button class="seg-btn" data-view="partners">By shipper</button>
+      </div>
+      <div id="txFilter" class="filter-bar" hidden>
+        <span id="txFilterText"></span>
+        <button id="txFilterClear" class="btn small">Clear filter</button>
+      </div>
+      <p id="txInfo" class="info"></p>
+      <div class="table-wrap"><table id="txTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ============ Open orders / allocation ============ -->
+    <section class="panel" id="tab-orders" hidden>
+      <section class="totals ord-totals">
+        <div><span class="num" id="ordOnHand">-</span><span class="lbl">Units on hand</span></div>
+        <div><span class="num" id="ordAlloc">-</span><span class="lbl">Allocated to open orders</span></div>
+        <div><span class="num" id="ordAvail">-</span><span class="lbl">Available to ship or sell</span></div>
+        <div><span class="num" id="ordOpen">-</span><span class="lbl">Open orders (units)</span></div>
+        <div><span class="num" id="ordLoads">-</span><span class="lbl">Open loads</span></div>
+      </section>
+      <p id="ordAsOf" class="info"></p>
+      <div id="ordShort" class="filter-bar warn" hidden></div>
+      <div class="toolbar">
+        <input id="ordQ" type="search" placeholder="Filter: item #, model, order #, Load ID, dealer, state" aria-label="Filter open orders">
+        <button id="ordRefreshBtn" class="btn">Refresh</button>
+        <button id="ordUploadBtn" class="btn primary" hidden>Upload open orders</button>
+        <button id="ordHistBtn" class="btn" hidden>Recent uploads</button>
+        <button id="ordExportBtn" class="btn red-outline">Export to Excel</button>
+      </div>
+      <div class="seg" id="ordSeg">
+        <button class="seg-btn active" data-view="items">Available by item</button>
+        <button class="seg-btn" data-view="orders">Orders</button>
+      </div>
+      <label class="inline" id="ordShippedWrap" hidden><input type="checkbox" id="ordShipped"> Show shipped orders</label>
+      <p id="ordInfo" class="info"></p>
+      <div class="table-wrap"><table id="ordTable"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </section>
+
+    <!-- ============ Cycle counts ============ -->
+    <section class="panel" id="tab-counts" hidden>
+      <div id="ccListView">
+        <div class="cc-top">
+          <div class="seg" id="ccSeg">
+            <button class="seg-btn active" data-which="open">Open</button>
+            <button class="seg-btn" data-which="closed">Completed</button>
+            <button class="seg-btn" data-which="schedules">Schedules</button>
+          </div>
+          <div class="cc-actions"><button id="ccBayLabelsBtn" class="btn">Print bay barcodes</button>
+          <button id="ccNewBtn" class="btn primary">Request a count</button></div>
+        </div>
+        <p id="ccInfo" class="info"></p>
+        <div id="ccList" class="cc-list"></div>
+        <div id="ccSchedules" hidden></div>
+      </div>
+      <div id="ccDetail" hidden></div>
+    </section>
+
+    <!-- ============ Unit history ============ -->
+    <section class="panel" id="tab-history" hidden>
+      <div class="tag-intro">
+        <h2>Unit history</h2>
+        <p class="info">Follow a unit from arrival to shipment, including units that already shipped. Scan or paste
+          <span data-label="customer_id">Serial Numbers</span>, Control #s, a Bill-To Ref (inbound or outbound) or an INV receipt, one per line.</p>
+      </div>
+      <div class="toolbar"><textarea id="histQ" rows="3" autocomplete="off" placeholder="One per line"></textarea></div>
+      <div class="action-row">
+        <div class="action-group">
+          <button id="histFindBtn" class="btn primary">Look up</button>
+          <button id="histClearBtn" class="btn">Clear</button>
+        </div>
+        <div class="action-group"><button id="histExportBtn" class="btn red-outline" disabled>Export to Excel</button></div>
+      </div>
+      <div id="histNotFound" class="filter-bar warn" hidden></div>
+      <p id="histInfo" class="info result-line"></p>
+      <div class="table-wrap"><table id="histTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ============ 4x6 tags ============ -->
+    <section class="panel" id="tab-tags" hidden>
+      <div class="tag-intro">
+        <h2>Print 4x6 tags</h2>
+        <p class="info">Scan or paste Control #s, <span data-label="customer_id">Customer IDs</span>, serials, Bill-To Refs or an INV receipt (one per line), or use a search like <code>rcv:1206883</code>.
+          Each unit prints on its own 4&times;6 label with the <strong id="tagBigName">Customer ID</strong> as the large barcode.</p>
+      </div>
+      <div class="toolbar">
+        <textarea id="tagQ" rows="3" autocomplete="off" placeholder="One per line, or a search"></textarea>
+      </div>
+      <div class="action-row">
+        <div class="action-group">
+          <button id="tagFindBtn" class="btn primary">Find units</button>
+          <button id="tagClearBtn" class="btn">Clear</button>
+          <button id="tagSampleBtn" class="btn">Print a test tag</button>
+        </div>
+        <div class="action-group"><button id="tagPrintBtn" class="btn red-outline" disabled>Print tags</button></div>
+      </div>
+      <div id="tagNotFound" class="filter-bar warn" hidden></div>
+      <p id="tagInfo" class="info result-line"></p>
+      <div id="tagPreview" class="tag-preview"></div>
+      <details class="help">
+        <summary>Printer setup (Zebra or other 4x6 label printer)</summary>
+        <ul>
+          <li>In the print dialog pick the label printer, paper size <strong>4 x 6 in</strong>, margins <strong>None</strong>, scale <strong>100%</strong> (not "fit").</li>
+          <li>Print a test tag first. If it is cut off or shifted, check the printer's label size setting (4.00 x 6.00 in, portrait).</li>
+          <li>On a regular printer the tags come out one per sheet, centered, so you can still check them.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- ============ Users (admins) ============ -->
+    <section class="panel" id="tab-users" hidden>
+      <div class="cc-top">
+        <h2 class="users-h">Who can sign in to this app</h2>
+        <div class="cc-actions"><button id="userAddBtn" class="btn primary">Add a user</button></div>
+      </div>
+      <p class="info">Everyone signs in with their own 6-digit PIN. <strong>Customer</strong> users see inventory, transactions and count results.
+        <strong>LWH</strong> users also run and review cycle counts. <strong>Admins</strong> can also add and remove users here.</p>
+      <div class="table-wrap"><table id="userTable"><thead><tr>
+        <th>Name</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Added</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+      <h2 class="users-h">Recent activity</h2>
+      <div class="table-wrap short"><table id="actTable"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+  <footer class="foot">Logistics Warehouse, Inc. &middot; Fort Smith, AR &middot; Questions about your inventory? Contact your LWH representative.</footer>
+</div>
+
+<!-- Dialog (count requests, schedules, confirmations) -->
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="x-btn" aria-label="Close">&times;</button></div>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalFoot" class="modal-foot"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+<div id="busy" class="busy" hidden><div class="spinner"></div><span id="busyText">Loading</span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/js/JsBarcode.all.min.js"></script>
+<script src="app.js"></script>
+<script src="counts.js"></script>
+<script src="print.js"></script>
+<script src="tags.js"></script>
+<script src="users.js"></script>
+<script src="history.js"></script>
+<script src="photos.js"></script>
+<script src="orders.js"></script>
+<!-- LWH-USAGE-START: anonymous app-usage ping (see hub.logisticswarehouse.net/usage/) -->
+<script>
+(function () {
+  var APP = 'Carswell-OEI Inventory';
+  var URL_ = 'https://tjivcqxnkftujceumdtx.supabase.co/rest/v1/rpc/log_app_usage';
+  var KEY = 'sb_publishable_PYlWSW6-Gi-QZl91IXUq0Q_W5mO3sDT';
+  var ls = {}; try { ls = window.localStorage || {}; } catch (e) {}
+  function get(k) { try { return ls.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { ls.setItem(k, v); } catch (e) {} }
+  var dev = get('lwhUsageDev');
+  if (!dev) { dev = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)); set('lwhUsageDev', dev); }
+  var standalone = !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
+  function queue() { try { return JSON.parse(get('lwhUsageQ') || '[]'); } catch (e) { return []; } }
+  function send(row) {
+    return fetch(URL_, { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(row) })
+      .then(function (r) { if (!r.ok) throw 0; });
+  }
+  function flush() {
+    var q = queue(); if (!q.length || !navigator.onLine) return;
+    set('lwhUsageQ', '[]');
+    q.forEach(function (row) { send(row).catch(function () { var r = queue(); r.push(row); set('lwhUsageQ', JSON.stringify(r.slice(-50))); }); });
+  }
+  function track(event) {
+    var row = { p_app: APP, p_event: event || 'open', p_device: dev, p_path: location.pathname, p_standalone: standalone, p_at: new Date().toISOString() };
+    send(row).then(flush).catch(function () { var q = queue(); q.push(row); set('lwhUsageQ', JSON.stringify(q.slice(-50))); });
+  }
+  window.lwhTrack = track; // optional: lwhTrack('bol_created') to count a feature
+  var last = Date.now(); track('open');
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - last > 30 * 60 * 1000) { last = Date.now(); track('open'); }
+  });
+  window.addEventListener('online', flush);
+})();
+</script>
+<!-- LWH-USAGE-END -->
+</body>
+</html>
