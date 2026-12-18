@@ -58,6 +58,7 @@
     <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
     <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>History</button>
     <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden>4x6 Tags</button>
+    <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden>Warehouse Tools</button>
     <button class="tab" data-tab="users" role="tab" id="usersTab" hidden>Users</button>
   </nav>
 
@@ -354,6 +355,459 @@
       <h2 class="users-h">Recent activity</h2>
       <div class="table-wrap short"><table id="actTable"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody></tbody></table></div>
     </section>
+    <!-- ============ Warehouse Tools (from the LWH Warehouse Toolkit, minus messaging) ============ -->
+    <section class="panel tk" id="tab-tools" hidden>
+      <div class="card no-print" style="margin-bottom:16px"><h2>Warehouse Tools <button type="button" id="utilClearActive" class="ghost" style="font-size:.6em;vertical-align:middle;margin-left:10px">Clear This Tool</button></h2><p class="hint">Calculators, converters and planners for the warehouse floor. Nothing here touches your inventory; notes and saved profiles stay on this device. "Clear This Tool" resets whichever tool is open.</p>
+        <div class="segmented" id="utilTabs">
+          <button type="button" class="seg active" data-util="calc">Calculator</button>
+          <button type="button" class="seg" data-util="convert">Converter</button>
+          <button type="button" class="seg" data-util="pallet">Pallet Footprint</button>
+          <button type="button" class="seg" data-util="notepad">Notepad</button>
+          <button type="button" class="seg" data-util="trailercube">Trailer Cube</button>
+          <button type="button" class="seg" data-util="datecalc">Date Calc</button>
+          <button type="button" class="seg" data-util="loancalc">Loan Calc</button>
+          <button type="button" class="seg" data-util="costperfoot">Cost / Ft</button>
+          <button type="button" class="seg" data-util="sqftcalc">Square Footage</button>
+          <button type="button" class="seg" data-util="rackcap">Rack Capacity</button>
+          <button type="button" class="seg" data-util="standards">Standards Calc</button>
+          <button type="button" class="seg" data-util="casecalc">Case/Pallet Count</button>
+          <button type="button" class="seg" data-util="axleweight">Axle Weight</button>
+          <button type="button" class="seg" data-util="margincalc">Margin Calc</button>
+          <button type="button" class="seg" data-util="freightclass">Freight Class</button>
+          <button type="button" class="seg" data-util="timer">Timer</button>
+          <button type="button" class="seg" data-util="tip">Tip Calc</button>
+          <button type="button" class="seg" data-util="spinner">Random Picker</button>
+          <button type="button" class="seg" data-util="pwgen">Password Gen</button>
+          <button type="button" class="seg" data-util="health">Health</button>
+          <button type="button" class="seg" data-util="revenue">Storage Revenue</button>
+          <button type="button" class="seg" data-util="distance">Distance</button>
+          <button type="button" class="seg" data-util="translate">Translate</button>
+        </div>
+      </div>
+
+      <div id="utilCalc" class="card util-panel no-print">
+        <div class="hint" id="calcExpr" style="min-height:1.1em;text-align:right;padding-right:4px">&nbsp;</div>
+        <div class="calc-display" id="calcDisplay">0</div>
+        <div class="calc-grid">
+          <button type="button" class="calc-btn ghost" data-calc="C">C</button>
+          <button type="button" class="calc-btn ghost" data-calc="back">⌫</button>
+          <button type="button" class="calc-btn ghost" data-calc="%">%</button>
+          <button type="button" class="calc-btn ghost" data-calc="/">÷</button>
+          <button type="button" class="calc-btn" data-calc="7">7</button>
+          <button type="button" class="calc-btn" data-calc="8">8</button>
+          <button type="button" class="calc-btn" data-calc="9">9</button>
+          <button type="button" class="calc-btn ghost" data-calc="*">×</button>
+          <button type="button" class="calc-btn" data-calc="4">4</button>
+          <button type="button" class="calc-btn" data-calc="5">5</button>
+          <button type="button" class="calc-btn" data-calc="6">6</button>
+          <button type="button" class="calc-btn ghost" data-calc="-">−</button>
+          <button type="button" class="calc-btn" data-calc="1">1</button>
+          <button type="button" class="calc-btn" data-calc="2">2</button>
+          <button type="button" class="calc-btn" data-calc="3">3</button>
+          <button type="button" class="calc-btn ghost" data-calc="+">+</button>
+          <button type="button" class="calc-btn" data-calc="0" style="grid-column:span 2">0</button>
+          <button type="button" class="calc-btn" data-calc=".">.</button>
+          <button type="button" class="calc-btn brand" data-calc="=">=</button>
+        </div>
+      </div>
+
+      <div id="utilConvert" class="card util-panel no-print" hidden>
+        <h3>Weight</h3>
+        <p class="hint">Type into any field — the others update automatically.</p>
+        <div class="grid-3"><label>Kilograms<input id="cvKg" inputmode="decimal" placeholder="0" /></label><label>Pounds<input id="cvLb" inputmode="decimal" placeholder="0" /></label><label>Ounces<input id="cvOz" inputmode="decimal" placeholder="0" /></label></div>
+        <h3>Length</h3>
+        <p class="hint">Type into any field — the others update automatically.</p>
+        <div class="grid-2"><label>Inches<input id="cvIn" inputmode="decimal" placeholder="0" /></label><label>Feet<input id="cvFt" inputmode="decimal" placeholder="0" /></label><label>Centimeters<input id="cvCm" inputmode="decimal" placeholder="0" /></label><label>Meters<input id="cvM" inputmode="decimal" placeholder="0" /></label></div>
+        <h3>Area</h3>
+        <p class="hint">Square meters is how most overseas landlords and manufacturers quote space — pairs with the Square Footage Calculator.</p>
+        <div class="grid-2"><label>Square Feet<input id="cvSqft" inputmode="decimal" placeholder="0" /></label><label>Square Meters<input id="cvSqm" inputmode="decimal" placeholder="0" /></label></div>
+        <h3>Temperature</h3>
+        <p class="hint">Type into either field — the other updates automatically.</p>
+        <div class="grid-2"><label>Celsius<input id="cvC" inputmode="decimal" placeholder="0" /></label><label>Fahrenheit<input id="cvF" inputmode="decimal" placeholder="0" /></label></div>
+        <h3>Volume</h3>
+        <p class="hint">Type into any field — the others update automatically.</p>
+        <div class="grid-2"><label>Gallons<input id="cvGal" inputmode="decimal" placeholder="0" /></label><label>Liters<input id="cvLiter" inputmode="decimal" placeholder="0" /></label><label>Quarts<input id="cvQt" inputmode="decimal" placeholder="0" /></label><label>Fluid Oz<input id="cvFloz" inputmode="decimal" placeholder="0" /></label></div>
+        <h3>Liquid Weight Estimator</h3>
+        <p class="hint">How much a liquid weighs depends on what it is — water is ~8.34 lb/gal, but that varies by product. Adjust Density if you know it.</p>
+        <div class="grid-3"><label>Gallons<input id="lwGal" inputmode="decimal" placeholder="0" /></label><label>Density (lb/gal)<input id="lwDensity" inputmode="decimal" value="8.34" /></label><label>Pounds<input id="lwLb" inputmode="decimal" placeholder="0" /></label></div>
+      </div>
+
+      <div id="utilPallet" class="card util-panel no-print" hidden>
+        <p class="hint">Enter pallet length and width in inches — used for the single footprint below and the storage estimator.</p>
+        <div class="grid-2"><label>Length (in)<input id="pfLen" inputmode="decimal" placeholder="48" /></label><label>Width (in)<input id="pfWid" inputmode="decimal" placeholder="40" /></label></div>
+        <div class="actions"><button type="button" class="ghost" data-preset="48,40">Standard 40×48</button><button type="button" class="ghost" data-preset="56,44">Bulk 56×44</button><button type="button" class="ghost" data-preset="47.5,39.8">Euro 47.5×39.8</button><button type="button" class="ghost" data-preset="42,42">Small Standard 42×42</button><button type="button" class="ghost" data-preset="52.17,44.49">52.17×44.49</button></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Single Pallet Footprint</div><div id="pfSqFt" style="font-size:2.2em;font-weight:900;color:var(--brand)">0</div><div class="hint" id="pfSqIn">0 sq in</div></div>
+
+        <h3 style="margin-top:20px">Storage Space Estimator</h3>
+        <p class="hint">How much floor space to quote a customer for a given pallet count — accounts for stacking height and a drive-aisle allowance.</p>
+        <div class="grid-3"><label>Number of Pallets<input id="seCount" inputmode="numeric" placeholder="1000" /></label><label>Stack Height<input id="seStack" inputmode="numeric" value="1" /></label><label>Aisle Allowance %<input id="seAisle" inputmode="decimal" value="30" /></label></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Estimated Space Needed</div><div id="seSqFt" style="font-size:2.2em;font-weight:900;color:var(--brand)">0 sq ft</div><div class="hint" id="seDetail">—</div></div>
+        <label style="margin-top:10px">Rate ($ per sq ft, e.g. monthly)<input id="seRate" inputmode="decimal" placeholder="0.50" /></label>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Estimated Cost</div><div id="seCost" style="font-size:2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="seCostDetail">—</div></div>
+
+        <h3 style="margin-top:20px">Reverse: How Many Pallets Fit?</h3>
+        <p class="hint">Given available square footage, how many pallets that space could store — using the same pallet size, stack height, and aisle allowance above.</p>
+        <div class="grid-2"><label>Available Square Feet<input id="seAvailSqFt" inputmode="numeric" placeholder="10000" /></label></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Estimated Pallet Capacity</div><div id="seCapacity" style="font-size:2.2em;font-weight:900;color:var(--brand)">0 pallets</div><div class="hint" id="seCapacityDetail">—</div></div>
+
+        <h3 style="margin-top:20px">Storage Revenue vs. Cost</h3>
+        <p class="hint">Using the pallet capacity above — what a customer paying per pallet/unit each month would generate, compared to what that same footprint costs you (using the Rate above).</p>
+        <label>Customer Storage Fee ($ per pallet/unit per month)<input id="seFeePerPallet" inputmode="decimal" placeholder="15" /></label>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Potential Monthly Revenue</div><div id="seRevenue" style="font-size:1.7em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Cost of That Footprint</div><div id="seFootprintCost" style="font-size:1.7em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Potential Monthly Profit</div><div id="seProfit" style="font-size:2.2em;font-weight:900">—</div><div class="hint" id="seProfitDetail">—</div></div>
+      </div>
+
+      <div id="utilNotepad" class="card util-panel no-print" hidden>
+        <label>Notes<textarea id="notepadText" rows="12" placeholder="Quick notes... saved automatically on this device."></textarea></label>
+        <div class="actions"><button type="button" id="notepadScanBtn" class="ghost">Scan to Notes</button><button type="button" id="notepadCopy">Copy to Clipboard</button><button type="button" id="notepadEmail" class="ghost">Email This</button><button type="button" id="notepadClear" class="ghost">Clear</button></div>
+      </div>
+
+      <div id="utilTrailercube" class="card util-panel no-print" hidden>
+        <p class="hint">Estimate how many units of a given size fit in a 53' dry van, by cube and by weight. Save odd or common sizes as profiles so they're not retyped every time.</p>
+
+        <label>Profile<select id="tcubeProfile"><option value="">— Custom (not saved) —</option></select></label>
+        <label>Profile Name (to save)<input id="tcubeProfileName" placeholder="e.g. Standard Pallet, Customer A Crate" /></label>
+        <div class="actions"><button type="button" id="tcubeSaveProfile" class="ghost">Save as Profile</button><button type="button" id="tcubeDeleteProfile" class="ghost">Delete Profile</button></div>
+
+        <h3>Unit Dimensions</h3>
+        <div class="grid-3">
+          <label>Length (in)<input id="tcubeLen" inputmode="decimal" placeholder="48" /></label>
+          <label>Width (in)<input id="tcubeWid" inputmode="decimal" placeholder="40" /></label>
+          <label>Height (in)<input id="tcubeHt" inputmode="decimal" placeholder="48" /></label>
+        </div>
+        <label>Weight per Unit (lb, optional)<input id="tcubeWeight" inputmode="decimal" placeholder="0" /></label>
+
+        <h3>Trailer</h3>
+        <p class="hint">Defaults to a standard 53' dry van's interior. Adjust if your fleet's actual clearances differ.</p>
+        <div class="grid-3">
+          <label>Interior Length (in)<input id="tcubeTrLen" value="630" inputmode="decimal" /></label>
+          <label>Interior Width (in)<input id="tcubeTrWid" value="98" inputmode="decimal" /></label>
+          <label>Interior Height (in)<input id="tcubeTrHt" value="110" inputmode="decimal" /></label>
+        </div>
+        <label>Trailer Weight Limit (lb)<input id="tcubeTrWeight" value="44000" inputmode="decimal" /></label>
+
+        <div class="card" style="margin-top:14px;text-align:center;background:var(--bg)">
+          <div class="hint">Estimated Units That Fit</div>
+          <div id="tcubeResult" style="font-size:2.4em;font-weight:900;color:var(--brand)">0</div>
+          <div class="hint" id="tcubeDetail">—</div>
+        </div>
+
+        <div class="actions"><button type="button" id="tcubeGenerate">Print Summary</button></div>
+        <div id="tcubePrintOutput" class="print-area"></div>
+      </div>
+
+      <div id="utilDatecalc" class="card util-panel no-print" hidden>
+        <h3>Age Calculator</h3>
+        <p class="hint">Enter a date of birth and the date to calculate age as of — defaults to today.</p>
+        <div class="grid-2"><label>Date of Birth<input id="acDob" type="date" /></label><label>Age as of<input id="acAsOf" type="date" /></label></div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Age</div><div id="acResult" style="font-size:2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="acDetail">—</div></div>
+
+        <h3 style="margin-top:22px">Days Between Two Dates</h3>
+        <div class="grid-2"><label>Start Date<input id="dcStart" type="date" /></label><label>End Date<input id="dcEnd" type="date" /></label></div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Days Between</div><div id="dcDaysBetween" style="font-size:2em;font-weight:900;color:var(--brand)">0</div></div>
+
+        <h3 style="margin-top:22px">Add / Subtract Days</h3>
+        <div class="grid-2"><label>Start Date<input id="dcAddStart" type="date" /></label><label>Days to Add (negative to subtract)<input id="dcAddDays" inputmode="numeric" placeholder="30" /></label></div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Resulting Date</div><div id="dcAddResult" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+
+        <h3 style="margin-top:22px">Julian Date Converter</h3>
+        <p class="hint">Day-of-year format common on overseas/manufactured product date codes. YYDDD (5-digit, e.g. 24001 = Jan 1, 2024) is unambiguous. YDDD (4-digit) or DDD (3-digit, current year assumed) are also accepted but can be ambiguous across years — picks the closest matching year.</p>
+        <div class="grid-2">
+          <label>Calendar Date → Julian<input id="jcDate" type="date" /></label>
+          <label>Julian Code → Calendar Date<input id="jcCode" inputmode="numeric" placeholder="24001" /></label>
+        </div>
+        <div class="grid-2">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Julian (YYDDD)</div><div id="jcResultJulian" style="font-size:1.5em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Calendar Date</div><div id="jcResultCalendar" style="font-size:1.5em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+
+        <h3 style="margin-top:22px">Day of the Week</h3>
+        <label>Date<input id="dcDow" type="date" /></label>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Day of the Week</div><div id="dcDowResult" style="font-size:1.8em;font-weight:900;color:var(--brand)">—</div></div>
+      </div>
+
+      <div id="utilLoancalc" class="card util-panel no-print" hidden>
+        <h3>Loan Calculator</h3>
+        <p class="hint">Standard amortizing loan — Loan Amount is the total price before down payment.</p>
+        <div class="grid-2"><label>Loan Amount ($)<input id="lcAmount" inputmode="decimal" placeholder="30000" /></label><label>Down Payment ($)<input id="lcDown" inputmode="decimal" placeholder="3000" /></label></div>
+        <div class="grid-2"><label>Interest Rate (annual %)<input id="lcRate" inputmode="decimal" placeholder="6.5" /></label><label>Term (years)<input id="lcTerm" inputmode="decimal" placeholder="5" /></label></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Monthly Payment</div><div id="lcMonthly" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="lcFinanced">—</div></div>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Total Interest</div><div id="lcInterest" style="font-size:1.5em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Total Paid</div><div id="lcTotal" style="font-size:1.5em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+      </div>
+
+      <div id="utilCostperfoot" class="card util-panel no-print" hidden>
+        <h3>Cost per Square Foot</h3>
+        <p class="hint">Landlord rates are usually quoted annualized (e.g. $3.25/sq ft/year) — enter that rate to see your actual monthly cost per foot. Add total square footage for the full monthly and annual dollar amounts.</p>
+        <label>Annual Rate ($ per sq ft / year)<input id="cpfAnnualRate" inputmode="decimal" placeholder="3.25" /></label>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Monthly Rate per Sq Ft</div><div id="cpfMonthlyRate" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div></div>
+
+        <label style="margin-top:14px">Total Square Feet (optional)<input id="cpfSqFt" inputmode="numeric" placeholder="50000" /></label>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Monthly Cost</div><div id="cpfMonthlyCost" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Annual Cost</div><div id="cpfAnnualCost" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+      </div>
+
+      <div id="utilSqftcalc" class="card util-panel" hidden>
+        <div class="no-print">
+          <h3>Square Footage Calculator</h3>
+          <p class="hint">For sizing up a new location — add one row per building (joined buildings included), each computed automatically, summed into a Total Square Footage below.</p>
+        </div>
+        <div id="sqftRows"></div>
+        <div class="actions no-print"><button type="button" id="sqftAddRow" class="ghost">Add Building</button></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Total Square Footage</div><div id="sqftTotal" style="font-size:2.4em;font-weight:900;color:var(--brand)">0</div><div class="hint" id="sqftTotalDetail">—</div></div>
+
+        <div class="no-print">
+          <h3 style="margin-top:22px">Cost / Margin — What to Charge per Foot</h3>
+          <p class="hint">Enter what the space costs you (annualized $/sq ft) and the margin you want, and this works out what you'd need to charge to hit it — using the Total Square Footage above.</p>
+          <div class="grid-2"><label>Your Cost ($ per sq ft / year)<input id="sqftCostRate" inputmode="decimal" placeholder="2.50" /></label><label>Target Margin (%)<input id="sqftMargin" inputmode="decimal" placeholder="30" /></label></div>
+        </div>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Total Annual Cost</div><div id="sqftTotalCost" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Revenue Needed</div><div id="sqftRevNeeded" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Rate You Need to Charge</div><div id="sqftRateNeeded" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="sqftRateNeededDetail">—</div></div>
+
+        <div class="actions" style="margin-top:16px"><button type="button" id="sqftCopyBtn" class="ghost">Copy Summary</button><button type="button" id="sqftPrintBtn" class="ghost">Print Summary</button><button type="button" id="sqftCsvBtn" class="ghost">Download CSV</button></div>
+        <div id="sqftPrintOutput" class="print-area"></div>
+      </div>
+
+      <div id="utilRackcap" class="card util-panel" hidden>
+        <div class="no-print">
+          <h3>Rack Capacity Calculator</h3>
+          <p class="hint">Quick pallet-spot count for a customer conversation — Units per Layer × Levels (including ground) × Sections. Add a row per racking type if a facility has more than one configuration (e.g. some runs are 4-tier, some are 5-tier).</p>
+        </div>
+        <div id="rackcapRows"></div>
+        <div class="actions no-print"><button type="button" id="rackcapAddRow" class="ghost">Add Racking Type</button></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Total Pallet Spots</div><div id="rackcapTotal" style="font-size:2.6em;font-weight:900;color:var(--brand)">0</div><div class="hint" id="rackcapTotalDetail">—</div></div>
+
+        <div class="actions" style="margin-top:16px"><button type="button" id="rackcapCopyBtn" class="ghost">Copy Summary</button><button type="button" id="rackcapPrintBtn" class="ghost">Print Summary</button><button type="button" id="rackcapCsvBtn" class="ghost">Download CSV</button></div>
+        <div id="rackcapPrintOutput" class="print-area"></div>
+      </div>
+
+      <div id="utilStandards" class="card util-panel no-print" hidden>
+        <h3>Standards Calculator</h3>
+        <p class="hint">Compare actual production pace against a posted standard — start/end time, pieces done, and the standard per hour off your workstation list.</p>
+        <div class="grid-2">
+          <label>Start Time<input id="stStart" type="time" /></label>
+          <label>End Time<input id="stEnd" type="time" /></label>
+        </div>
+        <div class="actions"><button type="button" id="stStartNow" class="ghost">Start = Now</button><button type="button" id="stEndNow" class="ghost">End = Now</button></div>
+
+        <div class="grid-2" style="margin-top:12px">
+          <label>Pieces Assembled<input id="stPieces" inputmode="numeric" placeholder="0" /></label>
+          <label>Standard (pieces/hour)<input id="stStandard" inputmode="numeric" placeholder="off the posted list" /></label>
+        </div>
+        <div class="actions"><button type="button" id="stScanBtn" class="ghost">Scan to Count +1</button></div>
+        <p class="hint" id="stScanHint" style="margin-top:6px">Each scan adds 1 to Pieces Assembled — useful if each unit gets scanned when finished. You can still type a number directly above at any time.</p>
+
+        <div class="grid-2" style="margin-top:14px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Elapsed Time</div><div id="stElapsed" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Actual Rate</div><div id="stActualRate" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">% to Standard</div><div id="stPct" style="font-size:2.4em;font-weight:900">—</div><div class="hint" id="stPctDetail">—</div></div>
+      </div>
+
+      <div id="utilCasecalc" class="card util-panel no-print" hidden>
+        <h3>Units Per Pallet</h3>
+        <div class="grid-3">
+          <label>Units per Case<input id="ccUnitsPerCase" inputmode="numeric" placeholder="12" /></label>
+          <label>Cases per Layer<input id="ccCasesPerLayer" inputmode="numeric" placeholder="10" /></label>
+          <label>Layers per Pallet<input id="ccLayersPerPallet" inputmode="numeric" placeholder="5" /></label>
+        </div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Units per Pallet</div><div id="ccUnitsPerPallet" style="font-size:2.2em;font-weight:900;color:var(--brand)">0</div><div class="hint" id="ccUnitsDetail">—</div></div>
+
+        <h3 style="margin-top:22px">Pallets Needed for a Target Quantity</h3>
+        <label>Target Total Units<input id="ccTarget" inputmode="numeric" placeholder="5000" /></label>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Pallets Needed</div><div id="ccPalletsNeeded" style="font-size:2.2em;font-weight:900;color:var(--brand)">0</div><div class="hint" id="ccPalletsDetail">—</div></div>
+      </div>
+
+      <div id="utilAxleweight" class="card util-panel no-print" hidden>
+        <h3>Axle Weight Check</h3>
+        <p class="hint">Federal limits shown as defaults (steer 12,000 lb · tandem drive/trailer 34,000 lb each · gross 80,000 lb). Some states allow more on steer axles, and bridge formula laws can restrict tandem/gross weight further depending on axle spacing — treat this as a baseline sanity check, not a substitute for the scale ticket.</p>
+        <div class="grid-2"><label>Steer Axle (lb)<input id="awSteer" inputmode="numeric" placeholder="11800" /></label><label>Steer Limit (lb)<input id="awSteerLimit" inputmode="numeric" value="12000" /></label></div>
+        <div class="grid-2"><label>Drive Axle(s) (lb)<input id="awDrive" inputmode="numeric" placeholder="33500" /></label><label>Drive Limit (lb)<input id="awDriveLimit" inputmode="numeric" value="34000" /></label></div>
+        <div class="grid-2"><label>Trailer Axle(s) (lb)<input id="awTrailer" inputmode="numeric" placeholder="33800" /></label><label>Trailer Limit (lb)<input id="awTrailerLimit" inputmode="numeric" value="34000" /></label></div>
+        <div class="grid-2"><label>Gross Vehicle Weight (lb)<input id="awGross" inputmode="numeric" placeholder="79100" /></label><label>Gross Limit (lb)<input id="awGrossLimit" inputmode="numeric" value="80000" /></label></div>
+
+        <div id="awResults" style="margin-top:14px"></div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Overall</div><div id="awOverall" style="font-size:1.6em;font-weight:900">—</div></div>
+      </div>
+
+      <div id="utilMargincalc" class="card util-panel no-print" hidden>
+        <h3>Margin Calculator</h3>
+        <p class="hint">Enter Revenue and Cost — Margin is profit as a % of revenue (what you actually keep), Markup is profit as a % of cost (a different, commonly confused number).</p>
+        <div class="grid-2"><label>Revenue ($)<input id="mcRevenue" inputmode="decimal" placeholder="200" /></label><label>Cost ($)<input id="mcCost" inputmode="decimal" placeholder="150" /></label></div>
+        <div class="grid-3" style="margin-top:12px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Margin</div><div id="mcMargin" style="font-size:1.8em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Profit</div><div id="mcProfit" style="font-size:1.8em;font-weight:900;color:var(--brand)">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Markup</div><div id="mcMarkup" style="font-size:1.8em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+
+        <h3 style="margin-top:22px">Reverse: Revenue Needed for a Target Margin</h3>
+        <p class="hint">Given your cost and the margin you want to hit, how much revenue does that take?</p>
+        <div class="grid-2"><label>Cost ($)<input id="mcRevCost" inputmode="decimal" placeholder="150" /></label><label>Target Margin (%)<input id="mcTargetMargin" inputmode="decimal" placeholder="30" /></label></div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Revenue Needed</div><div id="mcRevNeeded" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="mcRevNeededDetail">—</div></div>
+      </div>
+
+      <div id="utilFreightclass" class="card util-panel no-print" hidden>
+        <h3>Freight Class Estimator</h3>
+        <p class="hint">Density-based estimate (weight ÷ cubic feet, mapped to the standard NMFC density bands). This is a starting point for a rate conversation, not a substitute for the actual NMFC item number — always confirm the final class with the LTL carrier before booking.</p>
+        <div class="grid-3">
+          <label>Length (in)<input id="fcLength" inputmode="decimal" placeholder="48" /></label>
+          <label>Width (in)<input id="fcWidth" inputmode="decimal" placeholder="40" /></label>
+          <label>Height (in)<input id="fcHeight" inputmode="decimal" placeholder="48" /></label>
+        </div>
+        <div class="grid-2" style="margin-top:12px">
+          <label>Weight per Piece (lb)<input id="fcWeight" inputmode="decimal" placeholder="850" /></label>
+          <label>Pieces<input id="fcPieces" inputmode="numeric" placeholder="1" value="1" /></label>
+        </div>
+        <div class="grid-3" style="margin-top:12px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Cubic Feet</div><div id="fcCubicFt" style="font-size:1.6em;font-weight:900">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Density</div><div id="fcDensity" style="font-size:1.6em;font-weight:900">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Est. Freight Class</div><div id="fcClass" style="font-size:1.8em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+        <div id="fcTotalWeight" class="hint" style="margin-top:10px;text-align:center">—</div>
+      </div>
+
+      <div id="utilTimer" class="card util-panel no-print" hidden>
+        <h3>Timer / Stopwatch</h3>
+        <div class="grid-2">
+          <button type="button" id="tmModeTimer" class="seg active">Countdown Timer</button>
+          <button type="button" id="tmModeStopwatch" class="seg">Stopwatch</button>
+        </div>
+        <div id="tmTimerFields" class="grid-2" style="margin-top:12px">
+          <label>Minutes<input id="tmMinutes" inputmode="numeric" placeholder="5" value="5" /></label>
+          <label>Seconds<input id="tmSeconds" inputmode="numeric" placeholder="0" value="0" /></label>
+        </div>
+        <div class="card" style="text-align:center;background:var(--bg);margin-top:14px">
+          <div id="tmDisplay" style="font-size:3em;font-weight:900;font-variant-numeric:tabular-nums">05:00</div>
+        </div>
+        <div class="grid-3" style="margin-top:12px">
+          <button type="button" id="tmStartBtn">Start</button>
+          <button type="button" id="tmPauseBtn" class="ghost">Pause</button>
+          <button type="button" id="tmResetBtn" class="ghost">Reset</button>
+        </div>
+        <div id="tmStatus" class="hint" style="margin-top:10px;text-align:center">—</div>
+      </div>
+
+      <div id="utilTip" class="card util-panel no-print" hidden>
+        <h3>Tip &amp; Bill Split</h3>
+        <p class="hint">Enter the bill and tip %, split evenly across however many people are paying.</p>
+        <div class="grid-2">
+          <label>Bill Amount ($)<input id="tpBill" inputmode="decimal" placeholder="84.50" /></label>
+          <label>Tip %<input id="tpPercent" inputmode="decimal" placeholder="18" value="18" /></label>
+        </div>
+        <label>Split Between (# people)<input id="tpPeople" inputmode="numeric" placeholder="1" value="1" /></label>
+        <div class="grid-2" style="margin-top:10px">
+          <button type="button" class="ghost" data-tip="15">15%</button>
+          <button type="button" class="ghost" data-tip="18">18%</button>
+          <button type="button" class="ghost" data-tip="20">20%</button>
+          <button type="button" class="ghost" data-tip="25">25%</button>
+        </div>
+        <div class="grid-3" style="margin-top:12px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Tip</div><div id="tpTip" style="font-size:1.6em;font-weight:900">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Total</div><div id="tpTotal" style="font-size:1.6em;font-weight:900">—</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Per Person</div><div id="tpPerPerson" style="font-size:1.8em;font-weight:900;color:var(--brand)">—</div></div>
+        </div>
+      </div>
+
+      <div id="utilSpinner" class="card util-panel no-print" hidden>
+        <h3>Random Picker</h3>
+        <p class="hint">One entry per line. Spin to pick — great for "who's picking lunch," raffles, or breaking a tie.</p>
+        <textarea id="spNames" rows="6" placeholder="Marco's&#10;Taco stand&#10;The diner&#10;Sandwich shop"></textarea>
+        <div class="actions" style="margin-top:10px"><button type="button" id="spSpinBtn">Spin</button><button type="button" id="spClearBtn" class="ghost">Clear List</button></div>
+        <div style="position:relative;text-align:center;margin-top:18px">
+          <div style="position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid var(--brand);z-index:2"></div>
+          <svg id="spWheel" viewBox="0 0 200 200" style="width:260px;height:260px;max-width:100%"></svg>
+        </div>
+        <div class="card" style="text-align:center;margin-top:12px;background:var(--bg)"><div class="hint">Winner</div><div id="spWinnerText" style="font-size:1.6em;font-weight:900;color:var(--brand)">—</div></div>
+        <div id="spHistory" class="hint" style="margin-top:10px"></div>
+      </div>
+
+      <div id="utilPwgen" class="card util-panel no-print" hidden>
+        <h3>Password Generator</h3>
+        <p class="hint">Generated locally on your device using the browser's cryptographic random number generator — nothing is sent anywhere or stored.</p>
+        <label>Length: <span id="pgLengthVal">16</span><input id="pgLength" type="range" min="6" max="48" value="16" style="width:100%" /></label>
+        <div class="grid-2">
+          <label><input id="pgUpper" type="checkbox" checked /> Uppercase (A-Z)</label>
+          <label><input id="pgLower" type="checkbox" checked /> Lowercase (a-z)</label>
+          <label><input id="pgNumbers" type="checkbox" checked /> Numbers (0-9)</label>
+          <label><input id="pgSymbols" type="checkbox" checked /> Symbols (!@#$...)</label>
+        </div>
+        <label style="margin-top:6px"><input id="pgExcludeAmbiguous" type="checkbox" /> Exclude ambiguous characters (0/O, 1/l/I)</label>
+        <div class="card" style="margin-top:14px;text-align:center;background:var(--bg)">
+          <div class="hint">Generated Password</div>
+          <div id="pgResult" style="font-size:1.6em;font-weight:900;color:var(--brand);word-break:break-all;font-family:monospace">—</div>
+        </div>
+        <div class="actions" style="margin-top:10px"><button type="button" id="pgGenerateBtn">Generate</button><button type="button" id="pgCopyBtn" class="ghost">Copy</button></div>
+      </div>
+
+      <div id="utilHealth" class="card util-panel no-print" hidden>
+        <p class="hint">Nothing here is saved or stored anywhere, not even on this device — these numbers exist only while this screen is open, and disappear the moment you leave or close the tab.</p>
+        <h3>BMI Calculator</h3>
+        <div class="grid-3">
+          <label>Weight (lb)<input id="bmiWeight" inputmode="decimal" placeholder="180" /></label>
+          <label>Height — Feet<input id="bmiHeightFt" inputmode="numeric" placeholder="5" /></label>
+          <label>Height — Inches<input id="bmiHeightIn" inputmode="numeric" placeholder="10" /></label>
+        </div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">BMI</div><div id="bmiResult" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="bmiCategory">—</div></div>
+
+        <h3 style="margin-top:22px">Body Fat % Estimator (U.S. Navy Method)</h3>
+        <p class="hint">An estimate based on circumference measurements — not a clinical body composition assessment.</p>
+        <label>Sex<select id="bfGender"><option value="male">Male</option><option value="female">Female</option></select></label>
+        <div class="grid-3">
+          <label>Neck (in)<input id="bfNeck" inputmode="decimal" placeholder="15" /></label>
+          <label>Waist (in)<input id="bfWaist" inputmode="decimal" placeholder="34" /></label>
+          <label id="bfHipLabel">Hip (in)<input id="bfHip" inputmode="decimal" placeholder="38" /></label>
+        </div>
+        <label>Height (in)<input id="bfHeight" inputmode="decimal" placeholder="70" /></label>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Estimated Body Fat %</div><div id="bfResult" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="bfCategory">—</div></div>
+      </div>
+
+      <div id="utilRevenue" class="card util-panel no-print" hidden>
+        <h3>Storage Revenue &amp; Profitability</h3>
+        <p class="hint">Add a row per customer. Pallet size and your cost per sq ft are optional — leave them blank to just see storage revenue, or fill them in to see whether that revenue actually covers the space they're using.</p>
+        <div class="grid-3"><label>Stack Height (shared)<input id="revStack" inputmode="numeric" value="1" /></label><label>Aisle Allowance % (shared)<input id="revAisle" inputmode="decimal" value="30" /></label><label>Your Cost per Sq Ft (optional)<input id="revCostPerSqFt" inputmode="decimal" placeholder="0.35" /></label></div>
+        <div id="revRows" style="margin-top:12px"></div>
+        <div class="actions"><button type="button" id="revAddRow" class="ghost">Add Customer Row</button></div>
+        <div class="card" style="margin-top:14px;text-align:center;background:var(--bg)"><div class="hint">Total Monthly Storage Revenue</div><div id="revTotalRevenue" style="font-size:2.2em;font-weight:900;color:var(--brand)">$0</div><div class="hint" id="revTotalDetail">—</div></div>
+      </div>
+
+      <div id="utilDistance" class="card util-panel no-print" hidden>
+        <h3>Distance / Route Planner</h3>
+        <p class="hint">City+state or ZIP code per stop — e.g. "Fort Smith, AR" or "72901". Add stops for multi-point trips (A → B → C → back). Optional "Dwell" minutes per stop (loading, unloading, a break) get added into the day total below — drive time is calculated automatically, dwell time is whatever you enter since that varies by load. Uses free, keyless map services (OpenStreetMap + OSRM) — no account or API key needed, but as a free shared community service it can occasionally be slower or briefly unavailable, unlike a paid service with an uptime guarantee.</p>
+        <div id="distStops"></div>
+        <div class="actions"><button type="button" id="distAddStop" class="ghost">Add Stop</button><button type="button" id="distCalc">Calculate Route</button></div>
+        <div id="distStatus" class="hint" style="margin-top:8px">Enter at least a From and To.</div>
+        <div class="card" style="margin-top:12px;text-align:center;background:var(--bg)"><div class="hint">Total Driving Distance</div><div id="distTotalMiles" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="distTotalDetail">—</div></div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Estimated Time for the Day (drive + dwell)</div><div id="distDayTotal" style="font-size:2.2em;font-weight:900">—</div><div class="hint" id="distDayDetail">—</div></div>
+        <div class="grid-2" style="margin-top:10px"><label>Truck MPG<input id="distMpg" inputmode="decimal" placeholder="6.5" /></label><label>Fuel Price ($/gal)<input id="distFuelPrice" inputmode="decimal" placeholder="3.85" /></label></div>
+        <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Estimated Fuel Cost</div><div id="distFuelCost" style="font-size:2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="distFuelDetail">Calculate a route above first</div></div>
+        <div id="distLegs" style="margin-top:10px"></div>
+        <div id="distMap" style="margin-top:12px;height:320px;border-radius:var(--radius-sm);border:1px solid var(--line);display:none"></div>
+      </div>
+
+      <div id="utilTranslate" class="card util-panel no-print" hidden>
+        <p class="hint">Free translation via MyMemory — no account or API key needed. Good for short practical phrases (carrier check-ins, directions); for long or complex text, quality won't match a paid service, but this covers day-to-day exchanges well.</p>
+        <div class="grid-2"><label>From<select id="trFrom"><option value="en">English</option><option value="es">Spanish</option><option value="ru">Russian</option><option value="fr">French</option><option value="pt">Portuguese</option><option value="zh">Chinese</option><option value="ar">Arabic</option><option value="vi">Vietnamese</option></select></label><label>To<select id="trTo"><option value="es" selected>Spanish</option><option value="en">English</option><option value="ru">Russian</option><option value="fr">French</option><option value="pt">Portuguese</option><option value="zh">Chinese</option><option value="ar">Arabic</option><option value="vi">Vietnamese</option></select></label></div>
+        <div class="actions"><button type="button" id="trSwap" class="ghost">⇄ Swap Languages</button></div>
+        <label>Text<textarea id="trInput" rows="3" placeholder="Type, paste, or speak..."></textarea></label>
+        <div class="actions"><button type="button" id="trGo">Translate</button><button type="button" id="trVoiceBtn" class="ghost" hidden>Speak</button></div>
+        <div class="card" style="margin-top:10px;background:var(--bg)"><div class="hint">Translation</div><div id="trResult" style="font-size:1.3em;font-weight:700;margin-top:6px">—</div><div class="actions" style="margin-top:8px"><button type="button" id="trSpeakBtn" class="ghost" hidden>🔊 Play Aloud</button><label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:400"><input id="trAutoSpeak" type="checkbox" checked /> Auto-play when translated</label></div></div>
+
+        <h3 style="margin-top:20px">Quick Phrases</h3>
+        <p class="hint">Tap to translate a common phrase instantly.</p>
+        <div id="trQuickPhrases" class="grid-2"></div>
+      </div>
+    </section>
+
   </div>
   <footer class="foot">Logistics Warehouse, Inc. &middot; Fort Smith, AR &middot; Questions about your inventory? Contact your LWH representative.</footer>
 </div>
@@ -382,8 +836,13 @@
 <script src="assets/js/JsBarcode.all.min.js"></script>
 <script src="assets/js/zxing/zxing-reader.js"></script>
 <script src="assets/js/scanner.js"></script>
+<link rel="stylesheet" href="tools/tools.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 <script src="counts.js"></script>
+<script src="tools/distance.js"></script>
+<script src="tools/tools.js"></script>
 <script src="print.js"></script>
 <script src="tags.js"></script>
 <script src="users.js"></script>

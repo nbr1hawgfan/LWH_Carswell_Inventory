@@ -132,6 +132,7 @@
     $("roleTag").textContent = S.role === "admin" ? "ADMIN" : "LWH";
     $("countsTab").hidden = !S.features.cycle_counts;
     $("tagsTab").hidden = !S.features.tags;
+    $("toolsTab").hidden = !S.features.tools;
     $("historyTab").hidden = !S.features.unit_history;
     $("ordersTab").hidden = !S.features.open_orders;
     $("usersTab").hidden = S.role !== "admin";
@@ -141,7 +142,7 @@
       await loadDashboard();
       if (S.features.cycle_counts && window.Counts) window.Counts.summary();
       const hashTab = (location.hash || "").replace("#", "");
-      showTab(["inventory", "items", "transactions", "orders", "counts", "history", "tags", "users"].includes(hashTab) ? hashTab : "dashboard");
+      showTab(["inventory", "items", "transactions", "orders", "counts", "history", "tags", "tools", "users"].includes(hashTab) ? hashTab : "dashboard");
     } catch (e) { fail(e); }
     finally { busy(false); }
   }
@@ -718,9 +719,10 @@
     if (name === "history" && !S.features.unit_history) name = "dashboard";
     if (name === "orders" && !S.features.open_orders) name = "dashboard";
     if (name === "users" && S.role !== "admin") name = "dashboard";
+    if (name === "tools" && !S.features.tools) name = "dashboard";
     S.tab = name;
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-    ["dashboard", "inventory", "items", "transactions", "orders", "counts", "history", "tags", "users"].forEach((t) => ($("tab-" + t).hidden = t !== name));
+    ["dashboard", "inventory", "items", "transactions", "orders", "counts", "history", "tags", "tools", "users"].forEach((t) => ($("tab-" + t).hidden = t !== name));
     try { history.replaceState(null, "", name === "dashboard" ? location.pathname : "#" + name); } catch { /* ignore */ }
     if (name === "inventory" && !S.lastSearch) search(1);
     if (name === "transactions" && !S.tx) loadTx(false);
