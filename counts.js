@@ -341,7 +341,7 @@
     const here = lines.filter((l) => (l.expected && (l.bay || "").toUpperCase() === bay) || (l.counted_bay || "").toUpperCase() === bay);
     const done = CS.detail.bays_done.includes(bay);
     const qm = qtyMode(CS.detail.count);
-    const cam = "BarcodeDetector" in window ? '<button class="btn cam-btn" id="ccCam" type="button">Camera</button>' : "";
+    const cam = A.canCam ? '<button class="btn primary cam-btn" id="ccCam" type="button">Scan with camera</button>' : "";
     const rows = here.map((l) => {
       const elsewhere = l.expected && l.counted_bay && l.counted_bay.toUpperCase() !== bay && (l.bay || "").toUpperCase() === bay;
       const counted = !qm || l.counted_qty === null || l.counted_qty === undefined || l.result === "missing" ? "" : ` &middot; qty ${num(l.counted_qty)}`;
@@ -363,7 +363,6 @@
         </div>
         <div class="other-bay scan-note"><input id="ccNote" type="text" maxlength="300" placeholder="Note (optional): damaged, label missing..." style="flex:1;width:auto;text-transform:none">
           ${qm ? `<label class="inline" style="font-weight:500"><input type="checkbox" id="ccKeep" ${CS.keepQty ? "checked" : ""}> Keep quantity for next pallet</label>` : ""}${cam}</div>
-        <div id="camBox" hidden><video id="camVideo" playsinline muted></video></div>
         <div id="ccFeedback" class="feedback" hidden></div>
       </div>
       <div class="table-wrap bay-table"><table><thead><tr><th>Tag</th><th>Item #</th><th>Status</th><th></th></tr></thead>
@@ -380,7 +379,7 @@
     const known = new Set(lines.filter((l) => l.expected).map((l) => (l.bay || "").toUpperCase()));
     (A.S.dash.bays || []).forEach((b) => known.add(b.bay.toUpperCase()));
     if (!known.has(v)) return false;
-    stopCam(); CS.bay = v; renderDetail(); toast(`Now counting bay ${v}.`);
+    CS.bay = v; renderDetail(); toast(`Now counting bay ${v}.`);
     return true;
   }
 
@@ -401,7 +400,7 @@
       f.className = "feedback " + (["extra", "unknown", "wrong_bay"].includes(r.result) ? "warn" : "ok");
       f.textContent = `${r.tag}${r.item_number ? " (" + r.item_number + ")" : ""}: ${r.message}`;
       if (qm) $("ccQty").value = keep;
-      $("ccTag").focus();
+      if (!document.body.classList.contains("scanning")) $("ccTag").focus();   // no keyboard over the camera
       if (navigator.vibrate) navigator.vibrate(["extra", "unknown", "wrong_bay"].includes(r.result) ? [80, 60, 80] : 40);
     } catch (e) {
       if (e.message === "SESSION_EXPIRED") return;
@@ -409,34 +408,34 @@
     } finally { const b = $("ccSave"); if (b) b.disabled = false; }
   }
 
-  /* camera scanning where the browser supports it (most Android phones) */
-  async function startCam() {
-    if (CS.cam) return stopCam();
-    try {
-      const det = new window.BarcodeDetector({ formats: ["code_128", "code_39", "qr_code", "ean_13", "upc_a", "data_matrix", "itf"] });
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      const v = $("camVideo"); v.srcObject = stream; await v.play(); $("camBox").hidden = false;
-      CS.cam = { stream, on: true };
-      const loop = async () => {
-        if (!CS.cam || !CS.cam.on) return;
-        try {
-          const codes = await det.detect(v);
-          if (codes.length) {
-            $("ccTag").value = codes[0].rawValue; stopCam(); if (navigator.vibrate) navigator.vibrate(40);
-            if (switchBayFromScan(codes[0].rawValue)) return;
-            if (qtyMode(CS.detail.count)) $("ccQty").focus(); else saveScan();
-            return;
-          }
-        } catch { /* keep trying */ }
-        setTimeout(loop, 250);
-      };
-      loop();
-    } catch { toast("The camera is not available. Use a scanner or type the tag."); stopCam(); }
+  /* camera scanning: the shared scanner in app.js (Android built-in reader, ZXing on iPhone).
+     Stays open and saves each pallet as it is read; a bay label moves the count to that bay.
+     Quantity counts: stays open only when "Keep quantity" is on, otherwise it closes so the quantity can be typed. */
+  function startCam() {
+    const qm = qtyMode(CS.detail.count);
+    const keep = !qm || ($("ccKeep") && $("ccKeep").checked && $("ccQty").value.trim() !== "");
+    let chain = Promise.resolve();   // pallets read back to back are saved one at a time, in order
+    A.scan({
+      title: `Bay ${CS.bay}: scan pallets`, keep,
+      onCode: (code) => (chain = chain.then(() => one(code)).catch(() => {}))
+    });
+    async function one(code) {
+        if (!$("ccTag")) return;
+        $("ccTag").value = code;
+        if (switchBayFromScan(code)) { A.scanMsg(`Now counting bay ${CS.bay}`, "ok"); $("scanTitle").textContent = `Bay ${CS.bay}: scan pallets`; return; }
+        if (!keep) { $("ccQty").focus(); return; }
+        A.scanMsg(`Saving ${code}...`);
+        await saveScan();
+        const f = $("ccFeedback");
+        if (f && !f.hidden) {
+          const bad = /warn|err/.test(f.className);
+          A.scanMsg(f.textContent, bad ? "err" : "ok");
+          if (bad) A.beep(false);
+        }
+    }
   }
-  function stopCam() {
-    if (CS.cam) { CS.cam.on = false; CS.cam.stream.getTracks().forEach((t) => t.stop()); CS.cam = null; }
-    const b = document.getElementById("camBox"); if (b) b.hidden = true;
-  }
+  function stopCam() { if (A.stopScan) A.stopScan(false); }
+
 
   /* ----- review (LWH) and results ----- */
   function varianceRows(editable) {

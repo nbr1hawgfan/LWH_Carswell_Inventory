@@ -195,7 +195,7 @@ tr.clickable{cursor:pointer}
 .tx-box p{margin:0;color:var(--muted)}
 .tx-box strong{color:var(--ink);font-variant-numeric:tabular-nums}
 
-.tx-search{display:flex;margin:4px 0 14px}
+.tx-search{display:flex;gap:10px;margin:4px 0 14px}
 .tx-search input{flex:1 1 auto;max-width:720px;min-width:0;padding:12px 14px;border:2px solid var(--black);border-radius:4px;background:var(--white)}
 .seg{display:inline-flex;border:2px solid var(--black);border-radius:4px;overflow:hidden;flex-wrap:wrap}
 .seg-btn{border:0;background:var(--white);color:var(--black);padding:8px 18px;font-weight:600;cursor:pointer}
@@ -539,3 +539,24 @@ td.del-cell{white-space:normal;min-width:320px}
   .card.wide{grid-column:1 / -1}
   .modal.wide .modal-card{max-width:min(1400px,94vw)}
 }
+
+/* ---------- camera scanner (assets/js/scanner.js): full-screen sheet, box shows what is read ---------- */
+.cam-btn{flex:none}
+.scan-sheet{position:fixed;inset:0;z-index:60;background:rgba(6,27,56,.88);display:flex;align-items:flex-start;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 12px) 12px 12px}
+.scan-card{background:var(--white);width:100%;max-width:720px;border-top:6px solid var(--red);border-radius:4px;overflow:hidden}
+.scan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}
+.scan-head strong{font-family:var(--cond);font-size:22px;color:var(--black)}
+.scan-view{position:relative;background:#000;overflow:hidden;line-height:0}
+.scan-view video{display:block;width:100%;max-height:62vh;object-fit:cover}
+.scan-guide{position:absolute;inset:0;pointer-events:none;display:block}
+.scan-guide i{display:block;border:4px solid var(--stripe);box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
+.scan-tools{display:flex;gap:14px;align-items:center;padding:8px 14px 0}
+.scan-tools:empty{display:none}
+.scan-zoom{display:flex;align-items:center;gap:8px;font-weight:600}
+.btn-small{padding:6px 12px}
+.scan-tools .btn-primary{background:var(--red);border-color:var(--red);color:var(--white)}
+.scan-msg{margin:0;padding:12px 14px 16px;font-size:18px;font-weight:600;color:var(--black);min-height:1.5em}
+.scan-msg.ok{color:var(--good)} .scan-msg.err{color:#B00020}
+body.scanning{overflow:hidden}
+.toolbar .cam-btn,.tx-search .cam-btn{align-self:stretch}

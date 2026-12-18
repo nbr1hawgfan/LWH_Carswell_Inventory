@@ -13,7 +13,7 @@ by the backend).
 | Dashboard | Find-anything search, pallets on hand, latest day in / out, last 14 days, top items |
 | Inventory | Smart search, click a row for every field and its tag. Excel / PDF download |
 | Transactions | Loads and pallets in / out by shipper / consignee, up to 92 days, Excel download. Dock photos on loads |
-| Cycle Counts | Same as the Nissan / Trane / Franklin / CFMoto apps (LWH and admin run them; customers see results) |
+| Cycle Counts | Same as the Nissan / Trane / Franklin / CFMoto apps (LWH and admin run them; customers see results). **Scan with camera** keeps the camera open and saves each pallet as it is read |
 | 4x6 Tags | One 4x6 label per pallet, Serial Number as the large barcode (falls back to Control #) |
 | Users | Admins only: add users, change PINs, roles, turn users off |
 
@@ -47,5 +47,8 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+1.2.0 (2026-12-18): camera barcode scanning (Android built-in reader, ZXing-C++ WebAssembly on iPhone, same engine as
+  Offline Receiving) on Find anything, Inventory, Transactions, History, 4x6 Tags and Cycle Counts. Counts stay open and save
+  each pallet as it is read; a label held in view is read once; a scanned bay label switches bays. `assets/js/scanner.js`.
 1.1.0 (2026-12-18): Carswell colors (blue, navy, red hatched stripe), new icons; daily email to match.
 1.0.0 (2026-12-18): first release, from the CFMoto 3.6.0 template. Bump `CACHE` in `sw.js` on every release.

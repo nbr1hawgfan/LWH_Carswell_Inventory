@@ -828,10 +828,79 @@
   $("txQ").addEventListener("input", () => { clearTimeout(txTimer); txTimer = setTimeout(renderTx, 200); });
   setRange(7);
 
+  /* ---------- camera barcode scanning (assets/js/scanner.js) ----------
+     Android: the phone's built-in reader. iPhone and the rest: ZXing (WebAssembly), the same engine as Offline Receiving.
+     keep: stay open for the next barcode (lists, cycle counts). A label held in view is read once. */
+  const SC = { cb: null, done: null, keep: false, last: "", lastAt: 0, n: 0, open: false };
+  const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.LWHScanner);
+  let audioCtx = null;
+  function beep(ok = true) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = ok ? 1250 : 330; g.gain.value = 0.12; o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (ok ? 0.09 : 0.25));
+    } catch { /* no sound is fine */ }
+  }
+  function scanMsg(text, kind) { const m = $("scanMsg"); m.textContent = text; m.className = "scan-msg" + (kind ? " " + kind : ""); }
+  async function scan({ title = "Scan a barcode", keep = false, onCode, onDone } = {}) {
+    if (!canCam) return toast("This device can't use the camera here. Use a scanner or type it in.");
+    if (SC.open) stopScan(false);
+    Object.assign(SC, { cb: onCode, done: onDone, keep, last: "", lastAt: 0, n: 0, open: true });
+    $("scanTitle").textContent = title;
+    scanMsg(keep ? "Hold each barcode inside the box. Tap Done when finished." : "Hold the barcode inside the box.");
+    $("scanSheet").hidden = false; document.body.classList.add("scanning");
+    try { await window.LWHScanner.start($("scanBox"), gotCodes); }
+    catch (e) {
+      stopScan(false);
+      toast(e && e.name === "NotAllowedError" ? "Camera permission is off. Allow the camera for this site, or type the barcode."
+                                              : "The camera is not available. Use a scanner or type the barcode.", 5000);
+    }
+  }
+  function gotCodes(codes) {
+    const code = String((codes && codes[0]) || "").trim();
+    if (!code || !SC.open) return;
+    const now = Date.now(), held = code === SC.last && now - SC.lastAt < 2500;
+    SC.lastAt = now;
+    if (held) return;                       // same label still in the box
+    SC.last = code; SC.n++;
+    beep(); if (navigator.vibrate) navigator.vibrate(40);
+    const cb = SC.cb;
+    if (!SC.keep) stopScan(true); else scanMsg(`Read ${code}`, "ok");
+    if (cb) Promise.resolve().then(() => cb(code)).catch((e) => fail(e));
+  }
+  function stopScan(runDone = true) {
+    if (!SC.open) return;
+    SC.open = false;
+    if (window.LWHScanner) window.LWHScanner.stop();
+    $("scanSheet").hidden = true; document.body.classList.remove("scanning");
+    const done = SC.done, n = SC.n; SC.cb = SC.done = null;
+    if (runDone && done) done(n);
+  }
+  $("scanDone").onclick = () => stopScan(true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && SC.open) stopScan(true); });
+  document.querySelectorAll("[data-cam]").forEach((b) => { b.hidden = !canCam; });
+  if (canCam) setTimeout(() => window.LWHScanner.warm(), 3000);
+
+  // add a scanned code as a new line in a list box
+  function addLine(el, code) {
+    const lines = el.value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    if (!lines.includes(code)) lines.push(code);
+    el.value = lines.join("\n"); el.dispatchEvent(new Event("input"));
+  }
+  $("dqCam").onclick = () => scan({ title: "Find anything", onCode: (c) => { $("dq").value = c; runSearch(c); } });
+  $("qCam").onclick = () => scan({ title: "Scan to search", keep: true,
+    onCode: (c) => { addLine($("q"), c); autosize($("q")); scanMsg(`Read ${c} (${$("q").value.split("\n").length} in the list)`, "ok"); },
+    onDone: (n) => { if (n) search(1); } });
+  $("histCam").onclick = () => scan({ title: "Scan for unit history", keep: true, onCode: (c) => addLine($("histQ"), c) });
+  $("tagCam").onclick = () => scan({ title: "Scan for 4x6 tags", keep: true, onCode: (c) => addLine($("tagQ"), c) });
+  $("txCam").onclick = () => scan({ title: "Find in transactions", onCode: (c) => { $("txQ").value = c; $("txQ").dispatchEvent(new Event("input")); } });
+
   /* shared with counts.js */
   window.App = { S, $, esc, num, plural, fmtDate, fmtStamp, isoLocal, api, busy, toast, fail, openModal, closeModal,
                  confirmBox, sheet, xlsxReady, stamp, safeTab, showTab, runSearch, quoteIfNeeded, cfg: C,
-                 isLwh, unit, units, cap, allColumns, labelOf, showRow, signOut };
+                 isLwh, unit, units, cap, allColumns, labelOf, showRow, signOut,
+                 scan, scanMsg, stopScan, canCam, beep };
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 

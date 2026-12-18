@@ -72,6 +72,7 @@
           <div id="dqSuggest" class="suggest" hidden></div>
         </div>
         <button id="dqBtn" class="btn primary">Search</button>
+        <button id="dqCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button>
       </div>
       <p class="tips" id="dashTips">Paste a list of IDs to look them all up at once. Try <code>serial:X428</code>, <code>vin:3N1AB7</code>, <code>dealer:5931</code>, <code>cat:engines</code> or <code>bay:E0*</code>.</p>
 
@@ -139,6 +140,7 @@
           <textarea id="q" rows="1" autocomplete="off" placeholder="Search, or paste a list of IDs, item numbers or bays"></textarea>
           <div id="qSuggest" class="suggest" hidden></div>
         </div>
+        <button id="qCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button>
         <select id="loc" aria-label="Warehouse"><option value="ALL">All warehouses</option></select>
         <button id="searchBtn" class="btn primary">Search</button>
         <button id="clearBtn" class="btn">Clear</button>
@@ -224,6 +226,7 @@
       <div class="tx-totals" id="txTotals"></div>
       <div class="tx-search">
         <input id="txQ" type="search" placeholder="Find in these transactions: item #, bill-to ref, INV receipt, LWH ID, Customer ID, shipper" aria-label="Find in transactions">
+        <button id="txCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button>
       </div>
       <div class="seg" id="txSeg">
         <button class="seg-btn active" data-view="loads">Loads</button>
@@ -291,7 +294,8 @@
         <p class="info">Follow a unit from arrival to shipment, including units that already shipped. Scan or paste
           <span data-label="customer_id">Serial Numbers</span>, Control #s, a Bill-To Ref (inbound or outbound) or an INV receipt, one per line.</p>
       </div>
-      <div class="toolbar"><textarea id="histQ" rows="3" autocomplete="off" placeholder="One per line"></textarea></div>
+      <div class="toolbar"><textarea id="histQ" rows="3" autocomplete="off" placeholder="One per line"></textarea>
+        <button id="histCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button></div>
       <div class="action-row">
         <div class="action-group">
           <button id="histFindBtn" class="btn primary">Look up</button>
@@ -313,6 +317,7 @@
       </div>
       <div class="toolbar">
         <textarea id="tagQ" rows="3" autocomplete="off" placeholder="One per line, or a search"></textarea>
+        <button id="tagCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button>
       </div>
       <div class="action-row">
         <div class="action-group">
@@ -367,7 +372,16 @@
 <div id="busy" class="busy" hidden><div class="spinner"></div><span id="busyText">Loading</span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<div id="scanSheet" class="scan-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+  <div class="scan-card">
+    <div class="scan-head"><strong id="scanTitle">Scan a barcode</strong><button id="scanDone" class="btn primary" type="button">Done</button></div>
+    <div id="scanBox"></div>
+    <p id="scanMsg" class="scan-msg">Hold the barcode inside the box.</p>
+  </div>
+</div>
 <script src="assets/js/JsBarcode.all.min.js"></script>
+<script src="assets/js/zxing/zxing-reader.js"></script>
+<script src="assets/js/scanner.js"></script>
 <script src="app.js"></script>
 <script src="counts.js"></script>
 <script src="print.js"></script>
