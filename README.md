@@ -15,7 +15,7 @@ by the backend).
 | Transactions | Loads and pallets in / out by shipper / consignee, up to 92 days, Excel download. Dock photos on loads |
 | Cycle Counts | Same as the Nissan / Trane / Franklin / CFMoto apps (LWH and admin run them; customers see results). **Scan with camera** keeps the camera open and saves each pallet as it is read |
 | 4x6 Tags | One 4x6 label per pallet, Serial Number as the large barcode (falls back to Control #) |
-| Warehouse Tools | The LWH Warehouse Toolkit's tools minus messaging: calculator, converter, pallet footprint, notepad, trailer cube, date / loan / cost-per-foot / square footage / rack capacity / standards / case-pallet / axle weight / margin / freight class calculators, timer, tip, random picker, password generator, health, storage revenue, distance, translate. Source `tools/` (from the Toolkit's `js/utilities.js` + `js/distance.js`). Turned on with `features.tools` |
+| Warehouse Tools | The LWH Warehouse Toolkit's tools minus messaging: calculator, converter, pallet footprint, notepad, trailer cube, date / loan / cost-per-foot / square footage / rack capacity / standards / case-pallet / axle weight / margin / freight class calculators, timer, tip, random picker, password generator, health, distance, translate, plus a **Cube Calculator** (`tools/cube.js`: L x W x H x Qty per line in inches / feet / cm, total cu ft, optional $ per cu ft and round-up, copy / print / CSV). Storage Revenue removed. Source `tools/` (from the Toolkit's `js/utilities.js` + `js/distance.js`). Turned on with `features.tools` |
 | Users | Admins only: add users, change PINs, roles, turn users off |
 
 ## Fields
@@ -48,6 +48,7 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+1.3.1 (2026-12-18): Cube Calculator added (Carswell pays freight by cube); Storage Revenue removed.
 1.3.0 (2026-12-18): Warehouse Tools tab (Toolkit tools minus messaging); summaries print through #printArea.
 1.2.0 (2026-12-18): camera barcode scanning (Android built-in reader, ZXing-C++ WebAssembly on iPhone, same engine as
   Offline Receiving) on Find anything, Inventory, Transactions, History, 4x6 Tags and Cycle Counts. Counts stay open and save

@@ -360,6 +360,7 @@
       <div class="card no-print" style="margin-bottom:16px"><h2>Warehouse Tools <button type="button" id="utilClearActive" class="ghost" style="font-size:.6em;vertical-align:middle;margin-left:10px">Clear This Tool</button></h2><p class="hint">Calculators, converters and planners for the warehouse floor. Nothing here touches your inventory; notes and saved profiles stay on this device. "Clear This Tool" resets whichever tool is open.</p>
         <div class="segmented" id="utilTabs">
           <button type="button" class="seg active" data-util="calc">Calculator</button>
+          <button type="button" class="seg" data-util="cube">Cube Calc</button>
           <button type="button" class="seg" data-util="convert">Converter</button>
           <button type="button" class="seg" data-util="pallet">Pallet Footprint</button>
           <button type="button" class="seg" data-util="notepad">Notepad</button>
@@ -379,7 +380,6 @@
           <button type="button" class="seg" data-util="spinner">Random Picker</button>
           <button type="button" class="seg" data-util="pwgen">Password Gen</button>
           <button type="button" class="seg" data-util="health">Health</button>
-          <button type="button" class="seg" data-util="revenue">Storage Revenue</button>
           <button type="button" class="seg" data-util="distance">Distance</button>
           <button type="button" class="seg" data-util="translate">Translate</button>
         </div>
@@ -409,6 +409,25 @@
           <button type="button" class="calc-btn" data-calc=".">.</button>
           <button type="button" class="calc-btn brand" data-calc="=">=</button>
         </div>
+      </div>
+
+      <div id="utilCube" class="card util-panel no-print" hidden>
+        <h3>Cube Calculator</h3>
+        <p class="hint">Freight billed by cube: Length &times; Width &times; Height &times; Qty for each line, added up in cubic feet. Add a line for each size on the shipment.</p>
+        <div class="grid-3">
+          <label>Measured in<select id="cubeUnit"><option value="in">Inches</option><option value="ft">Feet</option><option value="cm">Centimeters</option></select></label>
+          <label>Rate per cu ft (optional)<input id="cubeRate" inputmode="decimal" placeholder="$ per cu ft" /></label>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:38px"><input id="cubeRoundUp" type="checkbox" /> Round each dimension up to the next whole unit</label>
+        </div>
+        <div id="cubeRows" style="margin-top:12px"></div>
+        <div class="actions"><button type="button" id="cubeAddRow" class="ghost">Add Line</button></div>
+        <div class="card" style="margin-top:14px;text-align:center;background:var(--bg)"><div class="hint">Total Cube</div><div id="cubeTotal" style="font-size:2.6em;font-weight:900;color:var(--brand)">0 cu ft</div><div class="hint" id="cubeTotalDetail">&mdash;</div></div>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Total Pieces</div><div id="cubePieces" style="font-size:1.6em;font-weight:900">0</div></div>
+          <div class="card" style="text-align:center;background:var(--bg)"><div class="hint">Estimated Freight</div><div id="cubeCost" style="font-size:1.6em;font-weight:900;color:var(--brand)">&mdash;</div></div>
+        </div>
+        <div class="actions" style="margin-top:16px"><button type="button" id="cubeCopyBtn" class="ghost">Copy Summary</button><button type="button" id="cubePrintBtn" class="ghost">Print Summary</button><button type="button" id="cubeCsvBtn" class="ghost">Download CSV</button></div>
+        <div id="cubePrintOutput" class="print-area"></div>
       </div>
 
       <div id="utilConvert" class="card util-panel no-print" hidden>
@@ -771,15 +790,6 @@
         <div class="card" style="margin-top:10px;text-align:center;background:var(--bg)"><div class="hint">Estimated Body Fat %</div><div id="bfResult" style="font-size:2.2em;font-weight:900;color:var(--brand)">—</div><div class="hint" id="bfCategory">—</div></div>
       </div>
 
-      <div id="utilRevenue" class="card util-panel no-print" hidden>
-        <h3>Storage Revenue &amp; Profitability</h3>
-        <p class="hint">Add a row per customer. Pallet size and your cost per sq ft are optional — leave them blank to just see storage revenue, or fill them in to see whether that revenue actually covers the space they're using.</p>
-        <div class="grid-3"><label>Stack Height (shared)<input id="revStack" inputmode="numeric" value="1" /></label><label>Aisle Allowance % (shared)<input id="revAisle" inputmode="decimal" value="30" /></label><label>Your Cost per Sq Ft (optional)<input id="revCostPerSqFt" inputmode="decimal" placeholder="0.35" /></label></div>
-        <div id="revRows" style="margin-top:12px"></div>
-        <div class="actions"><button type="button" id="revAddRow" class="ghost">Add Customer Row</button></div>
-        <div class="card" style="margin-top:14px;text-align:center;background:var(--bg)"><div class="hint">Total Monthly Storage Revenue</div><div id="revTotalRevenue" style="font-size:2.2em;font-weight:900;color:var(--brand)">$0</div><div class="hint" id="revTotalDetail">—</div></div>
-      </div>
-
       <div id="utilDistance" class="card util-panel no-print" hidden>
         <h3>Distance / Route Planner</h3>
         <p class="hint">City+state or ZIP code per stop — e.g. "Fort Smith, AR" or "72901". Add stops for multi-point trips (A → B → C → back). Optional "Dwell" minutes per stop (loading, unloading, a break) get added into the day total below — drive time is calculated automatically, dwell time is whatever you enter since that varies by load. Uses free, keyless map services (OpenStreetMap + OSRM) — no account or API key needed, but as a free shared community service it can occasionally be slower or briefly unavailable, unlike a paid service with an uptime guarantee.</p>
@@ -843,6 +853,7 @@
 <script src="counts.js"></script>
 <script src="tools/distance.js"></script>
 <script src="tools/tools.js"></script>
+<script src="tools/cube.js"></script>
 <script src="print.js"></script>
 <script src="tags.js"></script>
 <script src="users.js"></script>
