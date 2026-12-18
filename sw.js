@@ -1,5 +1,5 @@
 /* Caches the app shell only. Inventory and count data always come live from the server. */
-const CACHE = "carswell-inv-v1.0.0";
+const CACHE = "carswell-inv-v1.1.0";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "counts.js", "print.js", "tags.js", "users.js", "history.js", "photos.js", "orders.js", "config.js", "manifest.json", "assets/js/JsBarcode.all.min.js", "assets/js/jszip.min.js",
                "assets/fonts/inter-latin-400-normal.woff2", "assets/fonts/inter-latin-600-normal.woff2",
                "assets/fonts/inter-latin-700-normal.woff2", "assets/fonts/oswald-latin-600-normal.woff2",

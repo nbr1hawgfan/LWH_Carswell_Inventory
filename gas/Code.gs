@@ -27,7 +27,7 @@ const APP_URL     = 'https://carswell.logisticswarehouse.net';
 const SUPA_URL    = 'https://tjivcqxnkftujceumdtx.supabase.co';
 const SUPA_KEY    = 'sb_publishable_PYlWSW6-Gi-QZl91IXUq0Q_W5mO3sDT';   // public key; the report key is what protects the data
 const TZ          = 'America/Chicago';
-const RED = '#C41230', BLACK = '#1B1B1B';
+const RED = '#0054A5', BLACK = '#0B2B57', STRIPE = '#FF949D';   // Carswell blue, navy, stripe
 
 /* ---------------- setup ---------------- */
 function setup() {
@@ -139,7 +139,7 @@ function buildHtml_(onHand, inbound, outbound, period, meta) {
     '<div style="background:' + RED + ';color:#fff;padding:14px 18px;">' +
       '<div style="font-size:24px;font-weight:bold;">' + CUST_NAME + ' Daily Inventory Report</div>' +
       '<div style="font-size:15px;">Logistics Warehouse, Inc. &middot; Activity for ' + period + '</div></div>' +
-    '<div style="background:' + BLACK + ';height:6px;"></div>' +
+    '<div style="background-color:' + STRIPE + ';background-image:repeating-linear-gradient(-60deg,' + STRIPE + ' 0 5px,#ffffff 5px 10px);height:6px;"></div>' +
     (stale ? '<p style="font-size:15px;color:' + RED + ';"><b>Note:</b> inventory was last updated ' + fmtTime_(meta.inventory_as_of) + '.</p>' : '') +
     '<table cellspacing="6" style="margin:14px 0;"><tr>' +
       tile(fmtN_(onHand.length), 'Pallets on hand') + tile(fmtN_(sumQty_(onHand)), 'Qty on hand') +

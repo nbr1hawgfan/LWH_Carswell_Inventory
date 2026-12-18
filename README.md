@@ -1,8 +1,8 @@
 # Carswell-OEI Inventory (LWH) - customer app v3
 
 PIN-protected inventory PWA for Carswell-OEI (zero-turn mowers), WMS customer code **CARGR**, at Logistics Warehouse.
-Same template as the CFMoto / Nissan apps (`LWH_CFMoto_Inventory`), same LWH Logistics look (red `#C41230` band, black
-block). Carswell users only ever see CARGR data. Went live 2026-12-18.
+Same template as the CFMoto / Nissan apps (`LWH_CFMoto_Inventory`), in Carswell's colors (blue `#0054A5`, navy `#0B2B57`,
+red hatched stripe `#FF949D`), set in the `:root` block of `styles.css`. Carswell users only ever see CARGR data. Went live 2026-12-18.
 
 Live at `https://carswell.logisticswarehouse.net` once the DNS record is in (GitHub Pages URL works too; both are allowed
 by the backend).
@@ -47,4 +47,5 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+1.1.0 (2026-12-18): Carswell colors (blue, navy, red hatched stripe), new icons; daily email to match.
 1.0.0 (2026-12-18): first release, from the CFMoto 3.6.0 template. Bump `CACHE` in `sw.js` on every release.

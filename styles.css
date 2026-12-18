@@ -1,6 +1,6 @@
-/* LWH Logistics look (red band, black block, black rule; squared 4px corners, Inter + Oswald), the same family as the
-   customer portal and Warehouse Toolkit. CFMoto moved off the ArcBest blue/teal on 2026-12-09 so people can tell it apart
-   from the ArcBest dock appointment app at a glance. Shared code uses --red / --teal; here --teal is the accent (black). */
+/* Carswell-OEI look (from carswelldistributing.com): Carswell blue band (#0054A5), deep navy block and table headers,
+   the soft red hatched stripe under the header, grey ink. Shared code uses --red / --teal / --black, so the whole theme
+   is the :root block below; "red" here means the brand primary (Carswell blue). Danger buttons stay red on purpose. */
 @font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(assets/fonts/inter-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2")}
@@ -9,9 +9,10 @@
 @font-face{font-family:"Oswald";font-weight:600;font-display:swap;src:url(assets/fonts/oswald-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Oswald";font-weight:700;font-display:swap;src:url(assets/fonts/oswald-latin-700-normal.woff2) format("woff2")}
 :root{
-  --red:#C41230; --red-dark:#8E0C22; --red-tint:#FBEAED;
-  --teal:#1A1A1A; --teal-dark:#000000; --teal-tint:#FBEAED;
-  --black:#1A1A1A; --ink:#2B2B2B; --muted:#5E5E5E;
+  --red:#0054A5; --red-dark:#003D7A; --red-tint:#E7F0F9;
+  --teal:#0B2B57; --teal-dark:#061B38; --teal-tint:#E7F0F9;
+  --black:#0B2B57; --ink:#3A3A3F; --muted:#5E5E63;
+  --stripe:#FF949D;
   --line:#D9D9D9; --wash:#F4F4F4; --white:#FFFFFF;
   --good:#1E6B3A; --good-tint:#E7F3EB; --amber:#8A5A00; --amber-tint:#FFF4DC;
   --font:"Inter",Arial,Helvetica,sans-serif;
@@ -28,7 +29,8 @@ h1,h2,h3,.num{font-family:var(--cond)}
 code{background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:0 5px;font-size:.9em}
 
 /* ---------- masthead: red with a black block, black rule underneath ---------- */
-.masthead{display:flex;color:var(--white);border-bottom:5px solid var(--black);
+.masthead{display:flex;color:var(--white);border-bottom:8px solid transparent;
+  border-image:repeating-linear-gradient(-60deg,var(--stripe) 0 5px,var(--white) 5px 10px) 8;
   background:linear-gradient(100deg,var(--red) 0,var(--red) calc(100% - 420px),var(--black) calc(100% - 420px));
   padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}
 .mast-red{flex:1;display:flex;align-items:center;gap:16px;padding:14px 28px;min-width:0}
@@ -36,7 +38,7 @@ code{background:var(--wash);border:1px solid var(--line);border-radius:3px;paddi
 .mast-black{width:420px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:18px;
   padding:10px 24px 10px 64px;font-size:16px;color:#E6E6E6}
 .masthead h1{margin:0;font-size:28px;font-weight:700;line-height:1.1;letter-spacing:.2px}
-.as-of{margin:2px 0 0;font-size:15px;color:#F6D5DB}
+.as-of{margin:2px 0 0;font-size:15px;color:#D6E6F7}
 .as-of.late{display:inline-block;padding:1px 8px;background:#FFD54A;color:#1A1A1A;font-weight:700}
 .mast-acct{display:inline-block;margin-left:10px;padding:1px 8px;border:1px solid rgba(255,255,255,.75);color:var(--white);font-family:var(--cond);font-size:14px;letter-spacing:.8px;text-transform:uppercase;vertical-align:4px;border-radius:3px}
 .wx{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:15px;text-align:right}
