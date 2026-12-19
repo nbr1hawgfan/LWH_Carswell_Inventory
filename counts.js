@@ -416,13 +416,13 @@
     const keep = !qm || ($("ccKeep") && $("ccKeep").checked && $("ccQty").value.trim() !== "");
     let chain = Promise.resolve();   // pallets read back to back are saved one at a time, in order
     A.scan({
-      title: `Bay ${CS.bay}: scan pallets`, keep,
+      title: `Bay ${CS.bay}: scan ${A.units()}`, keep,
       onCode: (code) => (chain = chain.then(() => one(code)).catch(() => {}))
     });
     async function one(code) {
         if (!$("ccTag")) return;
         $("ccTag").value = code;
-        if (switchBayFromScan(code)) { A.scanMsg(`Now counting bay ${CS.bay}`, "ok"); $("scanTitle").textContent = `Bay ${CS.bay}: scan pallets`; return; }
+        if (switchBayFromScan(code)) { A.scanMsg(`Now counting bay ${CS.bay}`, "ok"); $("scanTitle").textContent = `Bay ${CS.bay}: scan ${A.units()}`; return; }
         if (!keep) { $("ccQty").focus(); return; }
         A.scanMsg(`Saving ${code}...`);
         await saveScan();

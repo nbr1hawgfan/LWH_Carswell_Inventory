@@ -48,6 +48,9 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+2.0.0 (2026-12-18): mower look: lawn-stripe header and turf sign-in, slanted Barlow Condensed headings (OFL, vendored),
+  spec-plate totals with an original mower graphic, green for inbound / good, safety orange for aging. Wording says
+  Mowers instead of Pallets (`v3.terms`), daily email too. Styles are the MOWER LOOK block at the end of `styles.css`.
 1.3.2 (2026-12-18): dock photos removed (not used for Carswell; `photos.js` dropped, `features.dock_photos` off).
 1.3.1 (2026-12-18): Cube Calculator added (Carswell pays freight by cube); Storage Revenue removed.
 1.3.0 (2026-12-18): Warehouse Tools tab (Toolkit tools minus messaging); summaries print through #printArea.

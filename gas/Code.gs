@@ -142,14 +142,14 @@ function buildHtml_(onHand, inbound, outbound, period, meta) {
     '<div style="background-color:' + STRIPE + ';background-image:repeating-linear-gradient(-60deg,' + STRIPE + ' 0 5px,#ffffff 5px 10px);height:6px;"></div>' +
     (stale ? '<p style="font-size:15px;color:' + RED + ';"><b>Note:</b> inventory was last updated ' + fmtTime_(meta.inventory_as_of) + '.</p>' : '') +
     '<table cellspacing="6" style="margin:14px 0;"><tr>' +
-      tile(fmtN_(onHand.length), 'Pallets on hand') + tile(fmtN_(sumQty_(onHand)), 'Qty on hand') +
-      tile(fmtN_(inbound.length), 'Pallets received') + tile(fmtN_(outbound.length), 'Pallets shipped') +
+      tile(fmtN_(onHand.length), 'Mowers on hand') + tile(fmtN_(sumQty_(onHand)), 'Qty on hand') +
+      tile(fmtN_(inbound.length), 'Mowers received') + tile(fmtN_(outbound.length), 'Mowers shipped') +
     '</tr></table>' +
     h2('On Hand by Item') +
-    (onHand.length ? table(['Item #', 'Description', 'Pallets', 'Qty'], byItem_(onHand).map(r => [r.item, r.desc, fmtN_(r.pallets), fmtN_(r.qty)]), [2, 3])
+    (onHand.length ? table(['Item #', 'Description', 'Mowers', 'Qty'], byItem_(onHand).map(r => [r.item, r.desc, fmtN_(r.pallets), fmtN_(r.qty)]), [2, 3])
                    : '<p style="font-size:15px;color:#555;">No inventory on hand.</p>') +
-    h2('Received (' + inbound.length + ' pallets, ' + loads_(inbound) + ' loads)') + lines(inbound, 'Shipper') +
-    h2('Shipped (' + outbound.length + ' pallets, ' + loads_(outbound) + ' loads)') + lines(outbound, 'Consignee') +
+    h2('Received (' + inbound.length + ' mowers, ' + loads_(inbound) + ' loads)') + lines(inbound, 'Shipper') +
+    h2('Shipped (' + outbound.length + ' mowers, ' + loads_(outbound) + ' loads)') + lines(outbound, 'Consignee') +
     '<p style="font-size:15px;">Full detail is in the attached Excel file. Live inventory, downloads and history: ' +
       '<a href="' + APP_URL + '" style="color:' + RED + ';">' + APP_URL.replace('https://', '') + '</a></p>' +
     '<p style="font-size:13px;color:#777;">Inventory as of ' + fmtTime_(meta.inventory_as_of) + '. Sent automatically by Logistics Warehouse, Inc.</p>' +
@@ -163,8 +163,8 @@ function buildExcel_(onHand, inbound, outbound, period, meta) {
     const sum = ss.getSheets()[0].setName('Summary');
     const sumRows = [[CUST_NAME + ' Daily Inventory Report', ''], ['Activity for', period],
       ['Inventory as of', fmtTime_(meta.inventory_as_of)], ['', ''],
-      ['Pallets on hand', onHand.length], ['Qty on hand', sumQty_(onHand)],
-      ['Pallets received', inbound.length], ['Pallets shipped', outbound.length], ['', ''], ['Item #', 'Description', 'Pallets', 'Qty']];
+      ['Mowers on hand', onHand.length], ['Qty on hand', sumQty_(onHand)],
+      ['Mowers received', inbound.length], ['Mowers shipped', outbound.length], ['', ''], ['Item #', 'Description', 'Mowers', 'Qty']];
     const items = byItem_(onHand).map(r => [r.item, r.desc, r.pallets, r.qty]);
     const pad = r => r.concat(Array(4 - r.length).fill(''));
     sum.getRange(1, 1, sumRows.length + items.length, 4).setValues(sumRows.map(pad).concat(items));
