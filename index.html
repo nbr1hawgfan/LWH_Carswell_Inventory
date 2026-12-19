@@ -17,9 +17,9 @@
 <!-- Sign in -->
 <main id="login" class="login" hidden>
   <div class="login-card">
-    <div class="badge big">LWH</div>
+    <div class="login-top"><div class="badge big">LWH</div><svg class="mower-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" fill="currentColor" aria-hidden="true"><path d="M7 27.5c0-1.4 1.1-2.5 2.5-2.5H43v5.5a2 2 0 0 1-2 2H11a4 4 0 0 1-4-4z"/><path d="M7 24l5-4h19v5H7z"/><rect x="27" y="16" width="13" height="5" rx="2"/><path d="M36 17V7.5A2.5 2.5 0 0 1 38.5 5h1A2.5 2.5 0 0 1 42 7.5V18z"/><rect x="42" y="11" width="13" height="11" rx="2"/><rect x="50" y="7" width="3" height="5" rx="1"/><path d="M29.6 19.4l-7-10.8 2.5-1.6 7 10.8z"/><rect x="18.5" y="5.5" width="8" height="3" rx="1.5"/><path d="M13.5 26l-1.6 5.5 2.6.8 1.6-5.5z"/><circle cx="48" cy="29" r="9.5"/><circle cx="48" cy="29" r="3.8" fill="#fff" fill-opacity=".85"/><circle cx="12" cy="34" r="5"/><circle cx="12" cy="34" r="1.8" fill="#fff" fill-opacity=".85"/></svg></div>
     <h1 id="loginTitle">Inventory</h1>
-    <p class="muted">Logistics Warehouse, Inc. &middot; <span id="loginAcct">Carswell-OEI</span> account</p>
+    <p class="muted">Logistics Warehouse, Inc. &middot; <span id="loginAcct" class="nowrap">Carswell-OEI</span> account</p>
     <label for="pin">Enter your 6-digit PIN</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
     <button id="loginBtn" class="btn primary wide">Sign in</button>
@@ -78,7 +78,7 @@
       <p class="tips" id="dashTips">Paste a list of IDs to look them all up at once. Try <code>serial:X428</code>, <code>vin:3N1AB7</code>, <code>dealer:5931</code>, <code>cat:engines</code> or <code>bay:E0*</code>.</p>
 
       <section class="totals" id="totals">
-        <div><span class="num" id="tPallets">-</span><span class="lbl"><span data-term="Units">Pallets</span> on hand</span></div>
+        <div class="plate-main"><svg class="plate-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" fill="currentColor" aria-hidden="true"><path d="M7 27.5c0-1.4 1.1-2.5 2.5-2.5H43v5.5a2 2 0 0 1-2 2H11a4 4 0 0 1-4-4z"/><path d="M7 24l5-4h19v5H7z"/><rect x="27" y="16" width="13" height="5" rx="2"/><path d="M36 17V7.5A2.5 2.5 0 0 1 38.5 5h1A2.5 2.5 0 0 1 42 7.5V18z"/><rect x="42" y="11" width="13" height="11" rx="2"/><rect x="50" y="7" width="3" height="5" rx="1"/><path d="M29.6 19.4l-7-10.8 2.5-1.6 7 10.8z"/><rect x="18.5" y="5.5" width="8" height="3" rx="1.5"/><path d="M13.5 26l-1.6 5.5 2.6.8 1.6-5.5z"/><circle cx="48" cy="29" r="9.5"/><circle cx="48" cy="29" r="3.8" fill="#fff" fill-opacity=".85"/><circle cx="12" cy="34" r="5"/><circle cx="12" cy="34" r="1.8" fill="#fff" fill-opacity=".85"/></svg><span class="num" id="tPallets">-</span><span class="lbl"><span data-term="Units">Pallets</span> on hand</span></div>
         <div id="tQtyBox"><span class="num" id="tQty">-</span><span class="lbl">Total quantity</span></div>
         <div id="tTodayBox" hidden><span class="num" id="tToday">-</span><span class="lbl" id="tTodayLbl">In / out, latest day</span></div>
         <div><span class="num" id="tItems">-</span><span class="lbl">Item numbers</span></div>
