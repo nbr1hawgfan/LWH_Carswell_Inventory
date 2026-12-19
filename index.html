@@ -56,7 +56,7 @@
     <button class="tab" data-tab="transactions" role="tab">Transactions</button>
     <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden>Open Orders</button>
     <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
-    <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>History</button>
+    <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>Serial History</button>
     <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden>4x6 Tags</button>
     <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden>Warehouse Tools</button>
     <button class="tab" data-tab="users" role="tab" id="usersTab" hidden>Users</button>
@@ -291,8 +291,8 @@
     <!-- ============ Unit history ============ -->
     <section class="panel" id="tab-history" hidden>
       <div class="tag-intro">
-        <h2>Unit history</h2>
-        <p class="info">Follow a unit from arrival to shipment, including units that already shipped. Scan or paste
+        <h2>Serial history</h2>
+        <p class="info">Follow a mower from arrival to shipment, including mowers that already shipped back to Carswell. Scan or paste
           <span data-label="customer_id">Serial Numbers</span>, Control #s, a Bill-To Ref (inbound or outbound) or an INV receipt, one per line.</p>
       </div>
       <div class="toolbar"><textarea id="histQ" rows="3" autocomplete="off" placeholder="One per line"></textarea>

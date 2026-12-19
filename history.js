@@ -11,7 +11,7 @@
     ["customer_id", A.labelOf("customer_id", "Customer ID")], ["status", "Status"], ["item_number", "Item"],
     ["lot_number", A.labelOf("lot_number", "Lot")], ["in_date", "Arrived"], ["in_ref", "Inbound Bill-To Ref"],
     ["in_shipper", "Shipped From"], ["out_date", "Shipped"], ["out_ref", "Outbound Bill-To Ref"],
-    ["out_consignee", "Consignee / Dealer"], ["days_here", "Days Here"], ["in_lwh_id", A.labelOf("lwh_id", "LWH ID")]];
+    ["out_consignee", "Shipped To"], ["days_here", "Days Here"], ["in_lwh_id", A.labelOf("lwh_id", "LWH ID")]];
   const EV_COLS = () => [["event_date", "Date"], ["event_type", "Direction"], ["lwh_id", A.labelOf("lwh_id", "LWH ID")],
     ["inv_receipt", "INV Receipt"], ["bill_to_ref", "Bill-To Ref"], ["shipper", "Shipper"], ["consignee", "Consignee"],
     ["carrier", "Carrier"], ["location", "Warehouse"], ["qty", "Qty"]];
@@ -67,13 +67,13 @@
       const r = await lookup(q, false);
       busy(false);
       const u = r.units[0];
-      if (!u) { openModal("History", "<p>No history yet for this unit. The history sync may not have picked it up yet.</p>", [{ label: "Close" }]); return; }
+      if (!u) { openModal("History", "<p>No history yet for this mower. The history sync may not have picked it up yet.</p>", [{ label: "Close" }]); return; }
       openModal(`History: ${u.customer_id || u.in_lwh_id}`, `
         <dl class="detail">
           <dt>Arrived</dt><dd>${esc(fmtDate(u.in_date))}</dd><dt>Inbound Bill-To Ref</dt><dd>${esc(u.in_ref || "-")}</dd>
           <dt>Shipped From</dt><dd>${esc(u.in_shipper || "-")}</dd>
           <dt>Shipped</dt><dd>${esc(u.out_date ? fmtDate(u.out_date) : "Still in the warehouse")}</dd>
-          <dt>Outbound Bill-To Ref</dt><dd>${esc(u.out_ref || "-")}</dd><dt>Consignee / Dealer</dt><dd>${esc(u.out_consignee || "-")}</dd>
+          <dt>Outbound Bill-To Ref</dt><dd>${esc(u.out_ref || "-")}</dd><dt>Shipped To</dt><dd>${esc(u.out_consignee || "-")}</dd>
         </dl><h3 class="users-h">Every event</h3>${eventsTable(u.k)}`, [{ label: "Close" }]);
     } catch (e) { busy(false); fail(e); }
   }
@@ -83,7 +83,7 @@
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, A.sheet(COLS().map(([k, l]) => [k, l]), H.r.units.map((u) => ({ ...u, days_here: u.days_here }))), "Units");
     XLSX.utils.book_append_sheet(wb, A.sheet(EV_COLS().map(([k, l]) => [k, l]), H.r.events), "Events");
-    XLSX.writeFile(wb, `${A.cfg.fileBase} Unit History ${A.stamp()}.xlsx`);
+    XLSX.writeFile(wb, `${A.cfg.fileBase} Serial History ${A.stamp()}.xlsx`);
   }
 
   $("histFindBtn").onclick = find;
