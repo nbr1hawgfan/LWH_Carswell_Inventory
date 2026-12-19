@@ -7,6 +7,7 @@ window.APP_CONFIG = {
   account: "Carswell-OEI",                   // shown under the title
   fileBase: "Carswell-OEI",                  // Excel / PDF file names start with this
   api: "https://tjivcqxnkftujceumdtx.supabase.co/functions/v1/customer-app-v3",
+  syncLateMin: 30,                           // "sync is late" after this many minutes (inventory syncs every 15)
   weather: { lat: 35.3859, lon: -94.3985, place: "Fort Smith" },
   hints: {
     find: "Serial Number, item #, model, lot, Bill-To Ref, Control #, bay...",

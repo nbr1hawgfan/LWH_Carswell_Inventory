@@ -180,7 +180,9 @@
   /* ---------- last sync (header) ----------
      The WMS sync runs every 3 minutes around the clock. The header shows when it last ran and re-checks every
      2 minutes while the app is on screen. LWH users also get a warning when the sync is late; customers don't. */
-  const SYNC_CHECK_MS = 2 * 60000, SYNC_LATE_MIN = 10;
+  // Inventory syncs every 15 minutes (Dec 2026), so it's only "late" once a run has been missed: 30 min by default.
+  // config.js can set syncLateMin for an app on a faster feed (the CFMoto app uses 10 with its fast sync).
+  const SYNC_CHECK_MS = 2 * 60000, SYNC_LATE_MIN = Number(C.syncLateMin) > 0 ? Number(C.syncLateMin) : 30;
   let syncBusy = false, syncChecked = 0, syncOk = true;
   function showSync() {
     const el = $("asOf"), v = S.dash && S.dash.as_of, t = v ? new Date(v).getTime() : NaN;
@@ -191,6 +193,7 @@
     const late = isLwh() && syncOk && min >= SYNC_LATE_MIN && Date.now() - syncChecked < SYNC_CHECK_MS * 2;
     el.textContent = `Last sync: ${fmtStamp(v)} (${ago})${late ? " - sync is late" : syncOk ? "" : " - can't reach the server"}`;
     el.classList.toggle("late", late);
+    el.title = `Inventory updates about every 15 minutes. LWH users see "sync is late" after ${SYNC_LATE_MIN} minutes without an update.`;
   }
   async function checkSync() {
     if (!S.token || !S.dash || syncBusy || document.visibilityState !== "visible" || Date.now() - syncChecked < SYNC_CHECK_MS - 5000) return;
