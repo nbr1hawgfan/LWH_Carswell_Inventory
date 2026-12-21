@@ -628,3 +628,13 @@ body{background:var(--wash)}
   .mower-art{width:90px;height:56px}
   .plate-icon{top:8px;bottom:auto;right:8px;width:56px;height:35px}
 }
+
+/* ---------- inventory alerts (alerts.js) ---------- */
+.new-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:12px 20px;
+  background:var(--good-tint,#E6F2E2);border-bottom:3px solid var(--good,#2E7D32);font-size:18px}
+.new-banner-btns{display:flex;gap:8px}
+.who .link-btn+.link-btn{margin-left:6px}
+.alert-opt{display:flex;align-items:center;gap:10px;font-size:18px;margin:10px 0}
+.alert-opt input{width:22px;height:22px}
+.warn-line{border-left:5px solid var(--amber,#B4530A);background:var(--amber-tint,#FFEBD8);padding:10px 12px}
+.ok-line{border-left:5px solid var(--good,#2E7D32);background:var(--good-tint,#E6F2E2);padding:10px 12px}

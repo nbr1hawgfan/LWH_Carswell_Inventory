@@ -17,6 +17,7 @@ by the backend).
 | Cycle Counts | Same as the Nissan / Trane / Franklin / CFMoto apps (LWH and admin run them; customers see results). **Scan with camera** keeps the camera open and saves each pallet as it is read |
 | 4x6 Tags | One 4x6 label per pallet, Serial Number as the large barcode (falls back to Control #) |
 | Warehouse Tools | **Daily Forklift Inspection** first (`tools/forklift.js`): fill out on the device, print one letter page; operator name, lift numbers / fuel / last hour meter remembered on the device only, nothing saved to the database. Then the LWH Warehouse Toolkit's tools minus messaging: calculator, converter, pallet footprint, notepad, trailer cube, date / loan / cost-per-foot / square footage / rack capacity / standards / case-pallet / axle weight / margin / freight class calculators, timer, tip, random picker, password generator, health, distance, translate, plus a **Cube Calculator** (`tools/cube.js`: L x W x H x Qty per line in inches / feet / cm, total cu ft, optional $ per cu ft and round-up, copy / print / CSV). Storage Revenue removed. Source `tools/` (from the Toolkit's `js/utilities.js` + `js/distance.js`). Turned on with `features.tools` |
+| Alerts | Banner under the tabs + count on Transactions for mowers received / shipped since that person last looked (checked every 2 min while open). **Alerts** in the header signs a phone up for notifications (Android Chrome; iPhone only from the Home Screen icon). Server: `cust_push_tick` every 5 min -> `lwh-push` (`supabase/sql/cust_push_alerts.sql`). Turned on with `features.alerts` |
 | Users | Admins only: add users, change PINs, roles, turn users off |
 
 ## Fields
@@ -49,6 +50,7 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+2.3.0 (2026-12-21): Alerts: in-app "new since you last looked" banner and phone notifications for mowers received / shipped.
 2.2.0 (2026-12-21): Daily Forklift Inspection form in Warehouse Tools (device only, one-page print, blank form).
 2.1.0 (2026-12-18): Serial History tab (`features.unit_history`); `powershell/Add-Carswell-To-Unit-History.cmd` adds CARGR to the
   hourly unit history sync on the server and backfills.

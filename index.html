@@ -45,6 +45,7 @@
       </div>
       <div class="who">
         <span id="userName"></span><span id="roleTag" class="role-tag" hidden>LWH</span>
+        <button id="alertsBtn" class="link-btn" hidden>Alerts</button>
         <button id="logoutBtn" class="link-btn">Sign out</button>
       </div>
     </div>
@@ -53,7 +54,7 @@
     <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
     <button class="tab" data-tab="inventory" role="tab">Inventory</button>
     <button class="tab" data-tab="items" role="tab">Items</button>
-    <button class="tab" data-tab="transactions" role="tab">Transactions</button>
+    <button class="tab" data-tab="transactions" role="tab">Transactions <span id="txBadge" class="tab-badge" hidden></span></button>
     <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden>Open Orders</button>
     <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
     <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>Serial History</button>
@@ -61,6 +62,10 @@
     <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden>Warehouse Tools</button>
     <button class="tab" data-tab="users" role="tab" id="usersTab" hidden>Users</button>
   </nav>
+  <div id="newBanner" class="new-banner" hidden role="status">
+    <span id="newBannerText"></span>
+    <span class="new-banner-btns"><button id="newBannerGo" class="btn primary" type="button">See transactions</button><button id="newBannerOk" class="btn" type="button">Got it</button></span>
+  </div>
 
   <div class="page">
 
@@ -884,6 +889,7 @@
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 <script src="counts.js"></script>
+<script src="alerts.js"></script>
 <script src="tools/distance.js"></script>
 <script src="tools/tools.js"></script>
 <script src="tools/cube.js"></script>

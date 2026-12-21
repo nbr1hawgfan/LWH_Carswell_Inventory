@@ -120,6 +120,7 @@
   function signOut(expired) {
     if (S.token && !expired) api("logout").catch(() => {});
     S.token = null; store.clear();
+    window.dispatchEvent(new Event("lwh:signout"));   // alerts.js: this phone stops getting alerts
     $("app").hidden = true; $("login").hidden = false; closeModal();
     $("loginMsg").textContent = expired ? "Your session ended. Sign in again to continue." : "";
     $("pin").focus();
@@ -292,6 +293,7 @@
     sel.hidden = d.locations.length < 2;
     $("cardCounts").hidden = !S.features.cycle_counts;
     renderItems();
+    window.dispatchEvent(new Event("lwh:dash"));   // alerts.js: new loads since this person last looked
   }
 
   /* ---------- type-ahead ---------- */

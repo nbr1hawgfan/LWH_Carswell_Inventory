@@ -1,0 +1,8 @@
+-- Inventory alerts for the customer apps (applied 2026-12-21, migrations cust_push_alerts + push_subs_allow_cust).
+-- push_subs: + customer, prefs ({in,out}); app 'cust'.  cust_push_seen: receipts already announced.
+-- cust_push_subscribe(token, sub, prefs, ua): signs a phone up with the app session.
+-- cust_push_tick(): pg_cron 'cust-push-tick' every 5 min; for customers with v3.features.alerts it finds new inbound
+--   receipts (inventory or transactions, last 3 days) and outbound receipts, marks them seen and calls
+--   push_call({kind:'cust', customer, notes}) -> edge function lwh-push sends to that customer's phones by preference.
+--   The first run for a customer only records what is already there (no flood of old loads).
+-- Turn on for another customer: update cust_app_customers set v3 = jsonb_set(v3,'{features,alerts}','true') where code = '...';
