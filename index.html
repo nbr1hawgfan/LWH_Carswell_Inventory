@@ -359,7 +359,8 @@
     <section class="panel tk" id="tab-tools" hidden>
       <div class="card no-print" style="margin-bottom:16px"><h2>Warehouse Tools <button type="button" id="utilClearActive" class="ghost" style="font-size:.6em;vertical-align:middle;margin-left:10px">Clear This Tool</button></h2><p class="hint">Calculators, converters and planners for the warehouse floor. Nothing here touches your inventory; notes and saved profiles stay on this device. "Clear This Tool" resets whichever tool is open.</p>
         <div class="segmented" id="utilTabs">
-          <button type="button" class="seg active" data-util="calc">Calculator</button>
+          <button type="button" class="seg active" data-util="forklift">Forklift Inspection</button>
+          <button type="button" class="seg" data-util="calc">Calculator</button>
           <button type="button" class="seg" data-util="cube">Cube Calc</button>
           <button type="button" class="seg" data-util="convert">Converter</button>
           <button type="button" class="seg" data-util="pallet">Pallet Footprint</button>
@@ -385,7 +386,39 @@
         </div>
       </div>
 
-      <div id="utilCalc" class="card util-panel no-print">
+      <div id="utilForklift" class="card util-panel no-print">
+        <h3>Daily Forklift Inspection</h3>
+        <p class="hint">Check the lift before each shift, then print the one-page form. Nothing is sent anywhere: your name, the lift numbers and the last hour meter are remembered on this device only.</p>
+        <div class="grid-3">
+          <label>Operator<input id="fiOperator" autocomplete="name" placeholder="Your name"></label>
+          <label>Lift #<select id="fiLift"></select></label>
+          <label>Fuel<select id="fiFuel"><option value="lp">Propane (LP)</option><option value="elec">Electric</option><option value="ic">Gas / Diesel</option></select></label>
+        </div>
+        <div class="grid-3">
+          <label>Date<input id="fiDate" type="date"></label>
+          <label>Time<input id="fiTime" type="time"></label>
+          <label>Shift<select id="fiShift"><option value="">-</option><option>1st</option><option>2nd</option><option>3rd</option></select></label>
+        </div>
+        <div class="grid-2">
+          <label>Hour meter<input id="fiHours" inputmode="decimal" placeholder="e.g. 4521.6"><span class="hint" id="fiHoursLast"></span></label>
+          <label>Location (optional)<input id="fiLocation" placeholder="Building / area"></label>
+        </div>
+        <div class="fi-bar"><b id="fiProgress"></b></div>
+        <div id="fiItems"></div>
+        <div id="fiBadWarn" class="fi-warn" hidden><b>A problem was found.</b> If it affects safe operation, do not use the lift: tag it out and tell your supervisor.</div>
+        <label>Comments (optional)<textarea id="fiNotes" rows="2" placeholder="Anything else to note"></textarea></label>
+        <label>Result<select id="fiResult"><option value="safe">Safe to operate</option><option value="unsafe">Do not operate: lift tagged out, supervisor told</option></select></label>
+        <input type="hidden" id="fiResultSet">
+        <div class="actions">
+          <button type="button" id="fiPrint">Print Inspection</button>
+          <button type="button" id="fiNext" class="ghost">Next Lift</button>
+          <button type="button" id="fiBlank" class="ghost">Print Blank Form</button>
+          <button type="button" id="fiLifts" class="ghost">Saved Lifts</button>
+        </div>
+        <div id="fiPrintOutput" class="print-area"></div>
+      </div>
+
+      <div id="utilCalc" class="card util-panel no-print" hidden>
         <div class="hint" id="calcExpr" style="min-height:1.1em;text-align:right;padding-right:4px">&nbsp;</div>
         <div class="calc-display" id="calcDisplay">0</div>
         <div class="calc-grid">
@@ -854,6 +887,7 @@
 <script src="tools/distance.js"></script>
 <script src="tools/tools.js"></script>
 <script src="tools/cube.js"></script>
+<script src="tools/forklift.js"></script>
 <script src="print.js"></script>
 <script src="tags.js"></script>
 <script src="users.js"></script>

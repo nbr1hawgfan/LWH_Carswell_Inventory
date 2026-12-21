@@ -16,7 +16,7 @@ by the backend).
 | Serial History | A mower's whole life: arrived, inbound Bill-To Ref, every move, shipped back to Carswell. Includes mowers that already shipped (kept forever, not just 90 days). Data: `cust_unit_events`, filled hourly by `powershell/Sync-UnitHistory.ps1` (CFMOTO + CARGR) |
 | Cycle Counts | Same as the Nissan / Trane / Franklin / CFMoto apps (LWH and admin run them; customers see results). **Scan with camera** keeps the camera open and saves each pallet as it is read |
 | 4x6 Tags | One 4x6 label per pallet, Serial Number as the large barcode (falls back to Control #) |
-| Warehouse Tools | The LWH Warehouse Toolkit's tools minus messaging: calculator, converter, pallet footprint, notepad, trailer cube, date / loan / cost-per-foot / square footage / rack capacity / standards / case-pallet / axle weight / margin / freight class calculators, timer, tip, random picker, password generator, health, distance, translate, plus a **Cube Calculator** (`tools/cube.js`: L x W x H x Qty per line in inches / feet / cm, total cu ft, optional $ per cu ft and round-up, copy / print / CSV). Storage Revenue removed. Source `tools/` (from the Toolkit's `js/utilities.js` + `js/distance.js`). Turned on with `features.tools` |
+| Warehouse Tools | **Daily Forklift Inspection** first (`tools/forklift.js`): fill out on the device, print one letter page; operator name, lift numbers / fuel / last hour meter remembered on the device only, nothing saved to the database. Then the LWH Warehouse Toolkit's tools minus messaging: calculator, converter, pallet footprint, notepad, trailer cube, date / loan / cost-per-foot / square footage / rack capacity / standards / case-pallet / axle weight / margin / freight class calculators, timer, tip, random picker, password generator, health, distance, translate, plus a **Cube Calculator** (`tools/cube.js`: L x W x H x Qty per line in inches / feet / cm, total cu ft, optional $ per cu ft and round-up, copy / print / CSV). Storage Revenue removed. Source `tools/` (from the Toolkit's `js/utilities.js` + `js/distance.js`). Turned on with `features.tools` |
 | Users | Admins only: add users, change PINs, roles, turn users off |
 
 ## Fields
@@ -49,6 +49,7 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+2.2.0 (2026-12-21): Daily Forklift Inspection form in Warehouse Tools (device only, one-page print, blank form).
 2.1.0 (2026-12-18): Serial History tab (`features.unit_history`); `powershell/Add-Carswell-To-Unit-History.cmd` adds CARGR to the
   hourly unit history sync on the server and backfills.
 2.0.0 (2026-12-18): mower look: lawn-stripe header and turf sign-in, slanted Barlow Condensed headings (OFL, vendored),

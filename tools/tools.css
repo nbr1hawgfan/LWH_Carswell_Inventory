@@ -52,3 +52,55 @@
   .tk .cube-row .cube-desc{grid-column:1/-1}
   .tk .cube-line{align-items:flex-start}
 }
+/* Daily Forklift Inspection (tools/forklift.js) */
+.tk .fi-bar{margin:16px 0 4px;font-size:16px}
+.tk .fi-sec{font-family:var(--cond);font-size:19px;margin:16px 0 6px;color:var(--black);border-bottom:3px solid var(--black);padding-bottom:3px}
+.tk .fi-row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+.tk .fi-row.set-ok{background:var(--good-tint,#E6F2E2)}
+.tk .fi-row.set-bad{background:#FDECEC}
+.tk .fi-row.set-na{background:var(--wash)}
+.tk .fi-q{font-size:16px;line-height:1.3}
+.tk .fi-n{font-weight:700;color:var(--muted)}
+.tk .fi-btns{display:flex;gap:6px}
+.tk .fi-btns .fi-b{min-width:64px;padding:8px 10px;background:var(--white);color:var(--ink);border-color:var(--line)}
+.tk .fi-btns .fi-ok.on{background:var(--good,#2E7D32);border-color:var(--good,#2E7D32);color:#fff}
+.tk .fi-btns .fi-na.on{background:#6B6B6B;border-color:#6B6B6B;color:#fff}
+.tk .fi-btns .fi-bad.on{background:#B00020;border-color:#B00020;color:#fff}
+.tk .fi-note{grid-column:1/-1;margin-top:0}
+.tk .fi-warn{margin:12px 0;padding:12px 14px;border-left:6px solid #B00020;background:#FDECEC;font-size:16px}
+@media (max-width:700px){
+  .tk .fi-row{grid-template-columns:1fr}
+  .tk .fi-btns .fi-b{flex:1}
+}
+/* the printed form: one letter page */
+#printArea .fi-print{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:9pt;line-height:1.15}
+#printArea .fi-print th{position:static!important;top:auto!important}
+@media print{body{background:#fff!important}}
+#printArea .fp-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:4px;margin-bottom:6px}
+#printArea .fp-head h1{font-size:17pt;margin:0}
+#printArea .fp-head p{margin:1px 0 0;font-size:9pt}
+#printArea .fp-res{border:2px solid #000;padding:5px 10px;font-weight:700;font-size:11pt}
+#printArea .fp-res.unsafe{background:#000;color:#fff}
+#printArea table{width:100%;border-collapse:collapse}
+#printArea .fp-info td{border:1px solid #000;padding:2px 6px;height:18px;vertical-align:top;font-size:9.5pt}
+#printArea .fp-info b{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.4px}
+#printArea .fp-list{margin-top:6px}
+#printArea .fp-list td,#printArea .fp-list th{border:1px solid #000;padding:1.5px 5px}
+#printArea .fp-list tr.sec th{background:#000;color:#fff;font-size:8.5pt;text-align:left}
+#printArea .fp-list tr.sec th:nth-child(n+2){text-align:center;width:44px}
+#printArea .fp-list td.n{width:18px;text-align:right;color:#333}
+#printArea .fp-list td.m{text-align:center;width:44px;font-size:10pt}
+#printArea .fp-list tr.bad td{font-weight:700}
+#printArea .fp-list .note{font-weight:400;font-style:italic}
+#printArea .fp-list i{font-weight:400;color:#333}
+#printArea .fp-notes{margin-top:6px;border:1px solid #000;padding:3px 6px}
+#printArea .fp-lines{min-height:32px;background:repeating-linear-gradient(transparent 0 16px,#999 16px 17px)}
+#printArea .fp-result{margin:6px 0;font-size:10pt}
+#printArea .bx{display:inline-block;width:12px;height:12px;border:1.5px solid #000;text-align:center;line-height:11px;font-size:9pt;vertical-align:-1px}
+#printArea .fp-sign td{border-bottom:1px solid #000;padding:2px 4px;font-size:8pt;width:25%}
+#printArea .fp-sign tr:first-child td{border:0}
+#printArea .fp-sign tr.ln td{height:24px}
+#printArea .fp-foot{font-size:7.5pt;margin:6px 0 0;color:#333}
+#printArea .fi-print.blank{font-size:8.5pt}
+#printArea .fi-print.blank .fp-list td{padding:1px 5px;height:15px}
+#printArea .fi-print.blank .fp-lines{min-height:28px}
