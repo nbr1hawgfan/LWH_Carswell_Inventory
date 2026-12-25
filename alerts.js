@@ -91,7 +91,7 @@
     if (!sub && create) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes() });
     return sub;
   }
-  const prefs = () => LS.get("push_prefs", { in: true, out: true });
+  const prefs = () => Object.assign({ in: true, out: true, tr: true }, LS.get("push_prefs", {}));
   async function register(sub) {
     const res = await rpc("cust_push_subscribe", { p_token: A().S.token, p_sub: sub.toJSON(), p_prefs: prefs(), p_ua: navigator.userAgent.slice(0, 200) });
     if (!res.ok) throw new Error(res.error === "signed_out" ? "Please sign in again first." : "Alerts could not be turned on.");
@@ -124,7 +124,7 @@
     const st = state(), p = prefs(), U = A().cap(A().unit());
     const box = (k, label) => `<label class="alert-opt"><input type="checkbox" data-pref="${k}" ${p[k] !== false ? "checked" : ""}> ${label}</label>`;
     let html = `<p class="info">Get a notification on this phone when ${A().units()} come in or ship, even when the app is closed. The app checks about every 15 minutes, as inventory updates.</p>
-      ${box("in", `When ${A().units()} are received`)}${box("out", `When ${A().units()} ship`)}`;
+      ${box("in", `When ${A().units()} are received`)}${box("out", `When ${A().units()} ship`)}${A().S.features.transfers ? box("tr", "Transfer requests: new, confirmed, new date asked, shipped") : ""}`;
     const btns = [{ label: "Close" }];
     if (st === "ios_home") html += `<p class="warn-line"><b>iPhone / iPad:</b> Apple only allows alerts from apps on the Home Screen. Tap the Share button, then <b>Add to Home Screen</b>. Open ${esc(C.shortTitle || "the app")} from the Home Screen icon, sign in, and come back to Alerts.</p>`;
     else if (st === "unsupported") html += `<p class="warn-line">This browser can't show notifications. Use Chrome on Android or a computer, or Safari on an iPhone with the app on the Home Screen.</p>`;
@@ -152,6 +152,7 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => {
     const d = e.data || {};
     if (d.type === "openUrl" && /#transactions/.test(d.url || "") && A() && A().S.token) { markSeen(); A().showTab("transactions"); }
+    if (d.type === "openUrl" && /#transfers/.test(d.url || "") && A() && A().S.token) A().showTab("transfers");
     if (d.type === "resubscribe") resync();
   });
   // sign out: this phone stops getting alerts (shared devices)

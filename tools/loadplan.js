@@ -40,6 +40,13 @@
     return best;
   }
 
+  // used by Transfer requests > Load sizes: mowers per 53' dry van for a crate (inches, lb), stacked up to maxStack
+  window.LoadPlan = { fit(L, W, H, lb, maxStack) {
+    const e = EQUIP.van53, f = floor(e, L, W, true), levels = H > 0 ? Math.min(Math.max(1, maxStack || 1), Math.floor(e.H / H)) : 0;
+    const bySpace = f.spots * levels, byWeight = lb > 0 ? Math.floor(e.lb / lb) : Infinity;
+    return { fit: Math.min(bySpace, byWeight), spots: f.spots, levels, limit: byWeight < bySpace ? 'weight' : 'space' };
+  } };
+
   function calc() {
     const e = equip(), L = num('lpL'), W = num('lpW'), H = num('lpH'), lb = num('lpLb'), qty = Math.floor(num('lpQty'));
     const maxStack = Math.max(1, parseInt(el('lpStack').value, 10) || 1);

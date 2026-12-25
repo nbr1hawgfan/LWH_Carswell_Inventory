@@ -49,7 +49,23 @@ The key is NOT in this repo: it lives in the script's Script Properties (`CARGR_
 Customer (inventory, transactions, tags, count results), LWH (also runs cycle counts), Admin (also the Users tab).
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
+## Transfer requests (3.1)
+Carswell picks a ship date on a calendar and the mowers they want back. Picking an item fills in the vendor and description,
+and shows on hand, what other open requests already ask for, and mowers per 53' trailer. A trailer bar shows how full the truck is
+(e.g. 18 Husqvarna + 12 World Lawn = 85%), with room left and loading notes.
+- Flow: Requested -> Logistics Warehouse confirms, or asks for another date -> Carswell accepts it or picks another day -> Confirmed
+  -> Part shipped / Shipped, found by itself when the outbound load syncs (closest open request with those items, within a week).
+- Carswell can reschedule or change items while it is open, and can cancel.
+- LWH side: users with the LWH or Admin role in the app, or anyone with the link in the LWH email (`respond.html?t=...`, no PIN).
+- Load sizes (LWH / admin): mowers per trailer, stack high, crate size, loading note; "Figure from size" uses the Load Planner math.
+  Seeded: 970797501 = 36 (3 high), WYK60FX921V5S = 34 (3 high, last two stacks 2 high at the door).
+- Emails: GAS `transferMail()` every 5 minutes sends what the app queued (`cust_outbox`) to `TRANSFER_TO_CARSWELL` and
+  `TRANSFER_TO_LWH`, plus a "Shipped" email for every outbound load (items, serials, carrier / trailer / seal).
+- Phone alerts: Alerts > "Transfer requests" (on by default).
+- Backend: `supabase/sql/07_transfer_requests.sql`, edge function actions `tr_*`, cron `cust-transfer-tick` (5 min).
+
 ## Version
+3.1.0 (2026-12-25): Transfer requests tab, LWH response page, transfer + shipped emails, transfer phone alerts.
 3.0.1 (2026-12-25): 4x6 tag: bay removed; Item # and Vendor get their own scannable Code 128 barcodes (`v3.tag.codes`).
 3.0.0 (2026-12-25): Carswell's own design language (`carswell.css` + `carswell.js`): navy sidebar with icon tabs (icon rail on
   tablets, bottom bar on phones), white top bar with page title and live sync dot, rounded cards, pill buttons, two-panel sign-in.

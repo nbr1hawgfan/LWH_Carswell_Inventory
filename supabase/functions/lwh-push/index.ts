@@ -5,7 +5,7 @@
 //   {kind:"to_emp", ids}  -> warehouse employees (Warehouse Toolkit)   {kind:"to_whmgr", id} -> warehouse managers
 //   {kind:"direct", targets:[{app,id}], note}  -> PTO server notes (pto_notify): request sent / decided
 //   {kind:"long"}                          -> managers: drivers still clocked in 12+ hours (pg_cron, every 10 min)
-//   {kind:"cust", customer, notes:[{dir:"in"|"out", title, body, tag}]} -> customer inventory app phones (cust_push_tick, every 5 min)
+//   {kind:"cust", customer, notes:[{dir:"in"|"out"|"tr", title, body, tag, path?}]} -> customer inventory app phones (cust_push_tick, every 5 min)
 // From the apps (no hook header): {action:"test", endpoint} sends a test to that one phone/PC.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -135,9 +135,10 @@ Deno.serve(async (req) => {
     const { data: subs } = await db.from("push_subs").select("endpoint,sub,app,driver_id,fails,prefs").eq("app", "cust").eq("customer", C).lt("fails", 8);
     const sent: Record<string, unknown> = {};
     for (const n of (body.notes || []).slice(0, 4)) {
-      const dir = n.dir === "out" ? "out" : "in";
+      const dir = n.dir === "out" ? "out" : n.dir === "tr" ? "tr" : "in";   // tr = transfer requests
       const want = ((subs || []) as Sub[]).filter((s) => !s.prefs || s.prefs[dir] !== false);
-      sent[dir] = await send(want, { title: clip(n.title, 120) || "Inventory update", body: clip(n.body, 220), tag: clip(n.tag, 80) || undefined, path: "#transactions" });
+      const path = dir === "tr" ? (/^#[a-z]+$/.test(String(n.path || "")) ? String(n.path) : "#transfers") : "#transactions";
+      sent[dir] = await send(want, { title: clip(n.title, 120) || "Inventory update", body: clip(n.body, 220), tag: clip(n.tag, 80) || undefined, path });
     }
     out.sent = sent;
   }
@@ -159,4 +160,5 @@ Deno.serve(async (req) => {
   }
   return json(out);
 });
+
 

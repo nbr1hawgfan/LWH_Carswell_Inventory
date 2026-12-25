@@ -1,5 +1,6 @@
 /*===========================================================
   Carswell-OEI (CARGR) - Daily Inventory & Transactions Email
+                        + Transfer request and shipped-load emails
   Logistics Warehouse, Inc.
 
   Every morning: HTML summary in the email body + an Excel file
@@ -13,11 +14,20 @@
     3. Run setup()  -> stores the key, creates the daily trigger.
     4. Run sendTestToMe() to see a report right away.
   After setup() has run once, SETUP_KEY can be blanked out.
+
+  TRANSFER EMAILS (every 5 minutes, from the app's transfer requests and outbound loads):
+    Fill in TRANSFER_TO_CARSWELL and TRANSFER_TO_LWH below, then run setup() again
+    (it adds the 5-minute trigger). Run transferMail() by hand to send what's waiting now.
+    - LWH list: new / changed requests with a "Confirm or pick another date" button (no PIN needed)
+    - Carswell list: received, confirmed, new date asked, cancelled, shipped
+    - Both: every outbound load as it syncs (items, serials, carrier / trailer / seal)
 ===========================================================*/
 
 const SETUP_KEY   = '';          // report key (in the zip copy only; never commit it)
 const RECIPIENTS  = '';          // 'a@carswell.com, b@carswell.com' - blank = just you
 const CC          = '';          // e.g. LWH managers who want a copy
+const TRANSFER_TO_CARSWELL = '';  // who at Carswell gets transfer + shipped emails - blank = just you
+const TRANSFER_TO_LWH      = '';  // LWH Transportation / managers (they get the Confirm button) - blank = just you
 const SEND_HOUR   = 6;           // 6 AM Central
 const WEEKDAYS_ONLY = true;      // Mon-Fri; Monday's email covers Fri, Sat and Sun
 
@@ -38,7 +48,12 @@ function setup() {
     .filter(t => t.getHandlerFunction() === 'dailyReport')
     .forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('dailyReport').timeBased().everyDays(1).atHour(SEND_HOUR).inTimezone(TZ).create();
-  Logger.log('Ready. Daily email at ' + SEND_HOUR + ':00 ' + TZ + (WEEKDAYS_ONLY ? ' (Mon-Fri).' : '.'));
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'transferMail')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('transferMail').timeBased().everyMinutes(5).create();
+  Logger.log('Ready. Daily email at ' + SEND_HOUR + ':00 ' + TZ + (WEEKDAYS_ONLY ? ' (Mon-Fri).' : '.') +
+    ' Transfer / shipped emails every 5 minutes.');
 }
 
 /* ---------------- entry points ---------------- */
@@ -223,3 +238,156 @@ function fmtDay_(ymd) { if (!ymd) return ''; const p = String(ymd).split('-'); r
 function fmtTime_(iso) { return iso ? Utilities.formatDate(new Date(iso), TZ, 'M/d/yyyy h:mm a') : 'n/a'; }
 function fmtN_(n) { return (Number(n) || 0).toLocaleString('en-US'); }
 function esc_(v) { return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* =====================================================================
+   TRANSFER REQUESTS + SHIPPED LOADS (trigger: transferMail every 5 min)
+   The app and the inventory sync queue emails in Supabase (cust_outbox); this sends them and marks them sent.
+   ===================================================================== */
+function transferMail() {
+  const key = PropertiesService.getScriptProperties().getProperty('CARGR_KEY');
+  if (!key) throw new Error('Run setup() first.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    const rows = rpc_('cust_outbox_pull', { p_customer: CUSTOMER, p_key: key }) || [];
+    const done = [];
+    rows.forEach(m => {
+      try { trMail_(m); done.push(m.id); }
+      catch (e) { Logger.log('Email ' + m.id + ' (' + m.kind + ') failed: ' + e); }
+    });
+    if (done.length) rpc_('cust_outbox_ack', { p_customer: CUSTOMER, p_key: key, p_ids: done });
+    if (rows.length) Logger.log('Sent ' + done.length + ' of ' + rows.length + ' transfer / shipped emails.');
+  } finally { lock.releaseLock(); }
+}
+
+function rpc_(fn, args) {
+  const res = UrlFetchApp.fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY }, payload: JSON.stringify(args)
+  });
+  if (res.getResponseCode() !== 200) throw new Error(fn + ' failed (' + res.getResponseCode() + '): ' + res.getContentText().slice(0, 300));
+  return JSON.parse(res.getContentText());
+}
+
+const TR_CARSWELL_ = () => TRANSFER_TO_CARSWELL || Session.getEffectiveUser().getEmail();
+const TR_LWH_ = () => TRANSFER_TO_LWH || Session.getEffectiveUser().getEmail();
+const trDay_ = ymd => { if (!ymd) return ''; const p = String(ymd).split('-'); return Utilities.formatDate(new Date(+p[0], +p[1] - 1, +p[2], 12), TZ, 'EEE, MMM d'); };
+
+function trMail_(m) {
+  const d = m.data || {};
+  if (m.kind === 'outbound') return shippedMail_(d);
+  const t = d, id = t.id, when = trDay_(t.req_date), newDay = trDay_(t.proposed_date), by = d.by || '';
+  const respond = APP_URL + '/respond.html?t=' + t.link;
+  const appLink = APP_URL + '/#transfers';
+  const summary = trTable_(t) + trFit_(t) + (t.notes ? p_('<b>Carswell\'s notes:</b> ' + esc_(t.notes)) : '') +
+    (t.lwh_note ? p_('<b>Logistics Warehouse note:</b> ' + esc_(t.lwh_note)) : '');
+  const lwhBtn = btn_(respond, 'Confirm or pick another date');
+  const custBtn = btn_(appLink, 'Open transfer requests');
+  let cs, ch, ls, lh;     // Carswell subject/html, LWH subject/html (null = no email to that list)
+  switch (m.kind) {
+    case 'new':
+      ls = 'Action needed: ' + CUST_NAME + ' transfer #' + id + ' for ' + when + ' (' + t.units + ' mowers)';
+      lh = p_('<b>' + esc_(by) + '</b> asked for <b>' + t.units + ' mowers</b> to ship back to ' + CUST_NAME + ' on <b>' + when + '</b>.') + summary + lwhBtn;
+      cs = 'We got your transfer request #' + id + ' for ' + when;
+      ch = p_('Thanks, ' + esc_(by) + '. Logistics Warehouse Transportation will confirm <b>' + when + '</b> or suggest another day. You\'ll get an email either way.') + summary + custBtn;
+      break;
+    case 'changed':
+      ls = 'Changed: ' + CUST_NAME + ' transfer #' + id + ' now ' + when + ' (' + t.units + ' mowers)';
+      lh = p_(esc_(lastWhat_(t)) + ' (' + esc_(by) + '). Please confirm again.') + summary + lwhBtn;
+      cs = 'Transfer #' + id + ' changed: ' + when;
+      ch = p_(esc_(lastWhat_(t)) + ' (' + esc_(by) + '). Logistics Warehouse will confirm the date again.') + summary + custBtn;
+      break;
+    case 'confirm':
+      cs = 'Confirmed: transfer #' + id + ' ships ' + when;
+      ch = p_('Logistics Warehouse confirmed transfer #' + id + ' for <b>' + when + '</b> (' + esc_(by) + ').') + summary + custBtn;
+      ls = 'Confirmed: ' + CUST_NAME + ' transfer #' + id + ' ships ' + when;
+      lh = p_('Confirmed by ' + esc_(by) + '.') + summary + btn_(respond, 'Open the request');
+      break;
+    case 'propose':
+      cs = 'Please answer: can transfer #' + id + ' ship ' + newDay + ' instead?';
+      ch = p_('Logistics Warehouse asked to ship transfer #' + id + ' on <b>' + newDay + '</b> instead of ' + when + ' (' + esc_(by) + ').') +
+        (t.lwh_note ? p_('"' + esc_(t.lwh_note) + '"') : '') + p_('Open the app to accept the new date or pick another day.') + trTable_(t) + custBtn;
+      ls = 'New date sent: ' + CUST_NAME + ' transfer #' + id + ' -> ' + newDay;
+      lh = p_(esc_(by) + ' asked Carswell to move it from ' + when + ' to <b>' + newDay + '</b>. You\'ll get an email when they answer.') + summary + btn_(respond, 'Open the request');
+      break;
+    case 'accept':
+      cs = 'Set: transfer #' + id + ' ships ' + when;
+      ch = p_('You accepted <b>' + when + '</b> for transfer #' + id + '. It is on the schedule.') + summary + custBtn;
+      ls = 'Accepted: ' + CUST_NAME + ' transfer #' + id + ' ships ' + when;
+      lh = p_(esc_(by) + ' accepted <b>' + when + '</b>. It is confirmed.') + summary + btn_(respond, 'Open the request');
+      break;
+    case 'cancel':
+      cs = 'Cancelled: transfer #' + id + ' (' + when + ')';
+      ch = p_('Transfer #' + id + ' for ' + when + ' was cancelled by ' + esc_(by) + '.') + summary;
+      ls = 'Cancelled: ' + CUST_NAME + ' transfer #' + id + ' (' + when + ')';
+      lh = ch;
+      break;
+    case 'shipped':
+      cs = 'Shipped: transfer #' + id; ch = p_('Transfer #' + id + ' was marked shipped by ' + esc_(by) + '.') + summary + custBtn;
+      ls = 'Marked shipped: ' + CUST_NAME + ' transfer #' + id; lh = ch;
+      break;
+    default:
+      return;
+  }
+  if (cs) send_(TR_CARSWELL_(), cs, ch);
+  if (ls) send_(TR_LWH_(), ls, lh);
+}
+
+function shippedMail_(d) {
+  const L = d.load || {}, t = d.transfer;
+  const lines = (d.lines || []).map(l => [vName_(l.vendor), '<b>' + esc_(l.item_number) + '</b><br><span style="color:#5B6675">' + esc_(l.description) + '</span>',
+    fmtN_(l.qty), '<span style="font-size:12px">' + esc_(l.serials || '') + '</span>']);
+  const facts = [['Shipped', fmtDay_(d.date)], ['INV receipt', d.receipt], ['Bill-To Ref', L.bill_to_ref], ['Carrier', L.carrier],
+    ['Trailer', L.trailer], ['Seal', L.seal], ['Consignee', L.consignee]].filter(r => r[1]);
+  let html = p_('<b>' + fmtN_(d.units) + ' mowers</b> left Logistics Warehouse for ' + CUST_NAME + '.') +
+    '<table cellpadding="6" style="border-collapse:collapse;font-size:14px;margin:6px 0 12px">' +
+    facts.map(r => '<tr><td style="color:#5B6675">' + r[0] + '</td><td><b>' + esc_(r[1]) + '</b></td></tr>').join('') + '</table>' +
+    trTbl_(['Vendor', 'Item', 'Mowers', 'Serial Numbers'], lines, [2]);
+  let subj = 'Shipped: ' + fmtN_(d.units) + ' mowers to ' + CUST_NAME + ' (receipt ' + d.receipt + ')';
+  if (t) {
+    html += p_('This load is for <b>transfer request #' + t.id + '</b> (' + trDay_(t.req_date) + '): ' +
+      (t.status === 'shipped' ? '<b>all ' + t.units + ' have shipped.</b>' : '<b>' + t.units_shipped + ' of ' + t.units + ' shipped so far.</b>'));
+    subj = 'Shipped: transfer #' + t.id + ' - ' + fmtN_(d.units) + ' mowers (receipt ' + d.receipt + ')';
+  }
+  html += btn_(APP_URL + '/#transactions', 'See it in the app');
+  send_(TR_CARSWELL_(), subj, html);
+  send_(TR_LWH_(), subj, html);
+}
+
+function trTable_(t) {
+  const rows = (t.lines || []).map(l => [vName_(l.vendor), '<b>' + esc_(l.item_number) + '</b><br><span style="color:#5B6675">' + esc_(l.description) + '</span>',
+    fmtN_(l.qty) + (l.shipped ? '<br><span style="color:#1F7A3D;font-size:12px">' + l.shipped + ' shipped</span>' : '')]);
+  return trTbl_(['Vendor', 'Item', 'Mowers'], rows, [2]) +
+    '<p style="margin:4px 0 0;font-size:14px"><b>Ship date: ' + trDay_(t.req_date) + '</b> &middot; ' + t.units + ' mowers &middot; request #' + t.id + '</p>';
+}
+function trFit_(t) {
+  if (t.trailer_pct === null || t.trailer_pct === undefined) return '';
+  const pct = Number(t.trailer_pct), w = Math.min(100, pct);
+  const notes = (t.lines || []).filter(l => l.note).map(l => '<div style="background:#FFF0E0;color:#5A2C05;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:13px"><b>' +
+    esc_(l.item_number) + ':</b> ' + esc_(l.note) + '</div>').join('');
+  return '<div style="margin:12px 0 4px;height:12px;border-radius:6px;background:#EEF2F7;overflow:hidden"><div style="height:12px;width:' + w + '%;background:' + RED + '"></div></div>' +
+    '<p style="margin:2px 0;font-size:14px"><b>' + pct + '%</b> of a 53\' trailer' + (pct > 100 ? ' (' + Math.ceil(pct / 100) + ' trucks)' : '') + '</p>' + notes;
+}
+// like the daily email's table, but cells are already-escaped HTML
+function trTbl_(heads, rows, rightCols) {
+  const th = 'style="background:' + BLACK + ';color:#fff;text-align:left;padding:7px 9px;font-size:13px;"';
+  const td = 'style="padding:7px 9px;border-bottom:1px solid #ddd;font-size:14px;vertical-align:top;"';
+  const tdr = 'style="padding:7px 9px;border-bottom:1px solid #ddd;font-size:14px;text-align:right;vertical-align:top;"';
+  return '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;margin:6px 0 10px;">' +
+    '<tr>' + heads.map(h => '<th ' + th + '>' + h + '</th>').join('') + '</tr>' +
+    rows.map(r => '<tr>' + r.map((c, i) => '<td ' + ((rightCols || []).indexOf(i) >= 0 ? tdr : td) + '>' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+}
+function lastWhat_(t) { const h = t.history || []; return h.length ? h[h.length - 1].what : 'Request changed'; }
+function p_(html) { return '<p style="margin:0 0 10px;font-size:15px">' + html + '</p>'; }
+function btn_(url, label) {
+  return '<p style="margin:18px 0 6px"><a href="' + esc_(url) + '" style="background:' + RED + ';color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px;display:inline-block">' +
+    esc_(label) + '</a></p>';
+}
+function send_(to, subject, inner) {
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1F2A37;max-width:680px">' +
+    '<div style="background:' + BLACK + ';color:#fff;padding:14px 18px;border-bottom:5px solid ' + STRIPE + '">' +
+    '<div style="font-size:12px;color:#C9D6E8">Logistics Warehouse, Inc.</div><div style="font-size:20px;font-weight:700">' + esc_(CUST_NAME) + ' transfers</div></div>' +
+    '<div style="padding:16px 18px;background:#fff">' + inner + '</div>' +
+    '<div style="padding:10px 18px;font-size:12px;color:#5B6675">Sent by the ' + esc_(CUST_NAME) + ' inventory app.</div></div>';
+  MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: 'Logistics Warehouse, Inc.' });
+}

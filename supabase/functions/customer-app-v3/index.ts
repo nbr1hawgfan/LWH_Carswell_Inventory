@@ -31,6 +31,13 @@
     user_add     admin: { name, pin, role }
     user_update  admin: { id, name?, role?, active? }
     user_pin     admin: { id, pin }
+    tr_list      transfer requests (features.transfers): items to pick (on hand, already asked for, mowers per trailer) + requests
+    tr_save      { id?, req_date, lines:[{item_number, qty}], notes }  new request, or change date / items / notes
+    tr_act       { id, act: cancel|accept|confirm|propose|shipped, date?, note? }  confirm / propose / shipped = LWH or admin
+    tr_spec_save LWH / admin: { item_number, per_trailer, stack, length_in, width_in, height_in, weight_lb, note }
+  No sign-in (the link in the LWH transfer email; 48-hex token per request):
+    tr_link_get  { link }
+    tr_link_act  { link, name, act: confirm|propose|shipped|cancel, date?, note? }
   verify_jwt = false: it does its own PIN auth.
 ===========================================================*/
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -303,6 +310,15 @@ async function users(action: string, body: any, s: Session) {
   throw new UserError("Unknown action");
 }
 
+/* ---------- transfer requests ---------- */
+async function feature(customer: string, key: string): Promise<boolean> {
+  const { data } = await db.from("cust_app_customers").select("features, v3").eq("code", customer).maybeSingle();
+  // deno-lint-ignore no-explicit-any
+  const f: any = { ...(data?.features ?? {}), ...((data?.v3 as any)?.features ?? {}) };
+  return f[key] === true;
+}
+const ACTS = ["cancel", "accept", "confirm", "propose", "shipped"];
+
 /* ---------- everything after sign-in ---------- */
 // deno-lint-ignore no-explicit-any
 async function handle(action: string, body: any, s: Session) {
@@ -375,6 +391,44 @@ async function handle(action: string, body: any, s: Session) {
       return { loads };
     }
 
+    case "tr_list":
+    case "tr_save":
+    case "tr_act":
+    case "tr_spec_save": {
+      if (!(await feature(C, "transfers"))) throw new UserError("Transfer requests are not turned on for this app.", 403);
+      if (action === "tr_list") return await rpc("cust_tr_list", { p_customer: C });
+      if (action === "tr_save") {
+        const lines = (Array.isArray(body.lines) ? body.lines : []).slice(0, 60)
+          // deno-lint-ignore no-explicit-any
+          .map((l: any) => ({ item_number: text(l?.item_number, 40), qty: Math.max(0, Math.min(999, Math.floor(Number(l?.qty) || 0))) }));
+        const r = await rpc("cust_tr_save", {
+          p_customer: C, p_user: U,
+          p: { id: body.id ? id(body.id, "That request") : null, req_date: isoDate(body.req_date), lines, notes: text(body.notes, 600) },
+        });
+        await log(C, U, body.id ? `Changed transfer request #${r.id}` : `Requested transfer #${r.id} for ${r.req_date} (${r.units} units)`);
+        return r;
+      }
+      if (action === "tr_act") {
+        const act = String(body.act ?? "");
+        if (!ACTS.includes(act)) throw new UserError("Unknown action.");
+        const r = await rpc("cust_tr_act", {
+          p_customer: C, p_user: U, p_lwh: s.role !== "customer", p_id: id(body.id, "That request"), p_act: act,
+          p_date: isoDate(body.date), p_note: text(body.note, 600),
+        });
+        await log(C, U, `Transfer #${r.id}: ${act}`);
+        return r;
+      }
+      if (s.role === "customer") throw new UserError("Only LWH or an admin can change the load sizes.", 403);
+      const n = (v: unknown) => (v === "" || v === null || v === undefined ? "" : String(Number(v) || ""));
+      const r = await rpc("cust_tr_spec_save", {
+        p_customer: C, p_user: U,
+        p: { item_number: text(body.item_number, 40), per_trailer: n(body.per_trailer), stack: n(body.stack), length_in: n(body.length_in),
+             width_in: n(body.width_in), height_in: n(body.height_in), weight_lb: n(body.weight_lb), note: text(body.note, 300) },
+      });
+      await log(C, U, `Saved load size for ${text(body.item_number, 40)}`);
+      return { items: r };
+    }
+
     case "tag_log": {
       const n = Math.max(0, Math.min(100000, Number(body.count) || 0));
       await log(C, U, `Printed ${n} 4x6 tag${n === 1 ? "" : "s"}` + (body.what ? ` (${text(body.what, 80)})` : ""));
@@ -389,7 +443,7 @@ async function handle(action: string, body: any, s: Session) {
       if (s.role === "customer") throw new UserError("Only LWH users can upload open orders.", 403);
       const rows = Array.isArray(body.rows) ? body.rows.slice(0, 20001) : [];
       if (!rows.length) throw new UserError("The file has no order lines.");
-      const keys = ["arcbest_ref", "load_id", "order_no", "item_number", "qty", "dealer", "address", "city", "state", "zip", "phone", "email", "comments", "unit_desc", "ship_zip", "delivery_no"];
+      const keys = ["arcbest_ref", "load_id", "order_no", "item_number", "qty", "dealer", "address", "city", "state", "zip", "phone", "email", "comments", "unit_desc", "ship_zip", "delivery_no", "order_status"];
       // deno-lint-ignore no-explicit-any
       const clean = rows.map((r: any) => Object.fromEntries(keys.map((k) => [k, text(r?.[k], k === "comments" ? 600 : 160)])));
       const r = await rpc("cust3_orders_upload", {
@@ -516,6 +570,24 @@ Deno.serve(async (req) => {
           .eq("token_hash", await sha256Hex(String(body.token)));
       }
       return json({ ok: true }, 200, origin);
+    }
+
+    if (action === "tr_link_get" || action === "tr_link_act") {
+      const link = String(body.link ?? "");
+      if (!/^[0-9a-f]{48}$/.test(link)) return json({ error: "This link is not valid." }, 400, origin);
+      if (action === "tr_link_get") {
+        const r = await rpc("cust_tr_by_link", { p_token: link });
+        if (!r) return json({ error: "This link is not valid." }, 404, origin);
+        return json(r, 200, origin);
+      }
+      const act = String(body.act ?? "");
+      if (!["confirm", "propose", "shipped", "cancel"].includes(act)) return json({ error: "Unknown action." }, 400, origin);
+      const r = await rpc("cust_tr_link_act", {
+        p_token: link, p_user: text(body.name, 50), p_act: act, p_date: isoDate(body.date), p_note: text(body.note, 600),
+      });
+      await log(String((await db.from("cust_transfers").select("customer").eq("link_token", link).maybeSingle()).data?.customer ?? ""),
+        text(body.name, 50) + " (LWH link)", `Transfer #${r.id}: ${act}`);
+      return json(r, 200, origin);
     }
 
     const s = await session(String(body.token ?? ""));

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Transfer request - Logistics Warehouse</title>
+<link rel="icon" href="icons/icon-192.png">
+<!-- The page behind the link in the Logistics Warehouse transfer email: Transportation confirms the date, asks for
+     another one, marks it shipped or cancels it. No PIN: the link's 48-character code is the key, one per request. -->
+<style>
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;font-display:swap;src:url(assets/fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(assets/fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+:root{--blue:#0054A5;--navy:#0A2342;--accent:#E8505B;--wash:#EEF2F7;--line:#DCE3EC;--muted:#5B6675;--good:#1F7A3D;--good-t:#E3F3E8;--amber:#B4530A;--amber-t:#FFF0E0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);font:16.5px/1.45 Inter,system-ui,Arial,sans-serif;color:#1F2A37}
+header{background:var(--navy);color:#fff;padding:18px 20px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(-60deg,var(--accent) 0 5px,transparent 5px 10px)}
+header small{display:block;color:#C9D6E8;font-size:14px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-style:italic;font-weight:800;margin:0}
+h1{font-size:28px}
+main{max-width:860px;margin:18px auto;padding:0 14px 40px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(10,35,66,.06),0 6px 20px rgba(10,35,66,.07);padding:18px 20px;margin-bottom:16px}
+.top{display:flex;gap:16px;align-items:center}
+.date{flex:none;width:76px;text-align:center;border-radius:12px;background:var(--wash);padding:8px 0;line-height:1.05}
+.date span{display:block;font-size:12px;font-weight:800;text-transform:uppercase;color:var(--accent)}
+.date b{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-size:36px;color:var(--navy)}
+.date small{font-weight:700;color:var(--muted);font-size:13px}
+.pill{display:inline-block;font:700 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px;border-radius:999px;padding:3px 10px;background:#E8F1FB;color:var(--blue);vertical-align:middle}
+.pill.proposed{background:var(--amber-t);color:var(--amber)}.pill.confirmed{background:var(--good-t);color:var(--good)}
+.pill.partial{background:#DFF3F7;color:#00758F}.pill.shipped{background:var(--navy);color:#fff}.pill.cancelled{background:#ECEFF3;color:var(--muted)}
+.sub{color:var(--muted);font-size:14.5px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.r{text-align:right}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13.5px;background:#E8F1FB;color:var(--blue)}
+.bar{height:14px;border-radius:999px;background:var(--wash);overflow:hidden;margin-top:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.bar span{display:block;height:100%;background:var(--blue)}
+.note{background:var(--amber-t);color:#5A2C05;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.ok{background:var(--good-t);color:#123F22;border-radius:10px;padding:10px 14px;margin-top:10px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #B9C4D2;border-radius:10px;background:#fff}
+input:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:700 16px Inter,sans-serif;border-radius:999px;padding:11px 20px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+button.primary{background:var(--blue);color:#fff}
+button.danger{border-color:#B42318;color:#B42318}
+button:disabled{opacity:.5;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.msg{min-height:22px;margin-top:10px;font-weight:600}
+.msg.err{color:#B42318}
+details{margin-top:12px;color:var(--muted);font-size:14.5px}
+summary{cursor:pointer;font-weight:700}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}.row button{flex:1}}
+</style>
+</head>
+<body>
+<header><small>Logistics Warehouse, Inc. &middot; Transportation</small><h1 id="hTitle">Transfer request</h1></header>
+<main>
+  <div id="view"><div class="card">Loading...</div></div>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const API = window.APP_CONFIG.api;
+  const link = new URLSearchParams(location.search).get("t") || "";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const day = (s, o) => { const d = parse(s); return d ? d.toLocaleDateString("en-US", o || { weekday: "long", month: "long", day: "numeric" }) : ""; };
+  const name = (v) => String(v || "").toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  const LABEL = { requested: "Waiting for you to confirm", proposed: "Waiting on Carswell to answer your date", confirmed: "Confirmed",
+                  partial: "Part shipped", shipped: "Shipped", cancelled: "Cancelled" };
+  let T = null;
+
+  async function call(action, extra) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, link, ...extra }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+    return j;
+  }
+
+  function render(msg) {
+    const t = T, open = ["requested", "proposed", "confirmed", "partial"].includes(t.status);
+    const d = parse(t.req_date) || new Date();
+    $("hTitle").textContent = `${t.customer_name || "Customer"} transfer #${t.id}`;
+    document.title = `Transfer #${t.id} - ${t.customer_name || ""}`;
+    const per = {}; (t.items || []).forEach((i) => (per[i.item_number] = i));
+    const pct = t.trailer_pct;
+    $("view").innerHTML = `
+      <div class="card">
+        <div class="top"><div class="date"><span>${esc(d.toLocaleDateString("en-US", { month: "short" }))}</span><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString("en-US", { weekday: "short" }))}</small></div>
+          <div><h2>Ship ${esc(day(t.req_date))}</h2><span class="pill ${esc(t.status)}">${esc(LABEL[t.status] || t.status)}</span>
+            <div class="sub">${t.units} mowers back to ${esc(t.customer_name || "the customer")} &middot; asked by ${esc(t.created_by || "")}</div></div></div>
+        ${t.status === "proposed" ? `<div class="note">You asked for <b>${esc(day(t.proposed_date))}</b>. Carswell will accept it or pick another day.</div>` : ""}
+        <table><thead><tr><th>Vendor</th><th>Item</th><th class="r">Mowers</th><th class="r">On hand</th><th class="r">Per trailer</th></tr></thead><tbody>
+          ${t.lines.map((l) => { const i = per[l.item_number] || {}; return `<tr><td><span class="chip">${esc(name(l.vendor))}</span></td>
+            <td><b>${esc(l.item_number)}</b><div class="sub">${esc(l.description || "")}</div></td><td class="r"><b>${l.qty}</b>${l.shipped ? `<div class="sub">${l.shipped} shipped</div>` : ""}</td>
+            <td class="r">${i.on_hand ?? ""}</td><td class="r">${l.per_trailer ? `${l.per_trailer}${l.stack ? `<div class="sub">${l.stack} high</div>` : ""}` : "-"}</td></tr>`; }).join("")}
+        </tbody></table>
+        ${pct != null ? `<div class="bar"><span style="width:${Math.min(100, pct)}%"></span></div>
+          <div class="sub" style="margin-top:6px"><b>${pct}%</b> of a 53' trailer${pct > 100 ? ` (${Math.ceil(pct / 100)} trucks)` : ""}</div>` : ""}
+        ${t.lines.filter((l) => l.note).map((l) => `<div class="note"><b>${esc(l.item_number)}:</b> ${esc(l.note)}</div>`).join("")}
+        ${t.notes ? `<p><b>Carswell's notes:</b> ${esc(t.notes)}</p>` : ""}
+        ${t.lwh_note ? `<p><b>Our note:</b> ${esc(t.lwh_note)}</p>` : ""}
+        <details><summary>History</summary><ul>${(t.history || []).slice().reverse().map((h) => `<li>${esc(new Date(h.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}: ${esc(h.what)} <i>${esc(h.by)}</i></li>`).join("")}</ul></details>
+      </div>
+      ${open ? `<div class="card">
+        <h2>Your answer</h2>
+        <label for="nm">Your name</label><input id="nm" autocomplete="name" maxlength="50" value="${esc(localStorage.getItem("lwh_tr_name") || "")}" placeholder="So Carswell knows who answered">
+        <div class="grid2">
+          <div><label for="dt">Another date (only if you can't do ${esc(day(t.req_date, { weekday: "short", month: "numeric", day: "numeric" }))})</label><input type="date" id="dt" min="${esc(t.today)}"></div>
+          <div><label for="nt">Note to Carswell (optional)</label><input id="nt" maxlength="600" placeholder="e.g. Driver there at 8 AM"></div>
+        </div>
+        <div class="row">
+          ${t.status !== "partial" ? `<button class="primary" data-a="confirm">Confirm ${esc(day(t.req_date, { weekday: "short", month: "numeric", day: "numeric" }))}</button>` : ""}
+          <button data-a="propose">Ask for the date above</button>
+          <button data-a="shipped">Mark shipped</button>
+          <button class="danger" data-a="cancel">Cancel request</button>
+        </div>
+        <p class="sub">Shipping marks itself when the outbound load shows up in the inventory sync. Use <b>Mark shipped</b> only if it won't.</p>
+        <div class="msg" id="msg"></div>
+      </div>` : `<div class="card"><p>This request is <b>${esc(t.status)}</b>. Nothing else to do here.</p></div>`}
+      ${msg ? `<div class="ok">${esc(msg)}</div>` : ""}`;
+    document.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => go(b.dataset.a)));
+  }
+
+  async function go(act) {
+    const nm = $("nm").value.trim(), dt = $("dt").value, nt = $("nt").value.trim(), m = $("msg");
+    m.className = "msg err";
+    if (nm.length < 2) { m.textContent = "Enter your name first."; $("nm").focus(); return; }
+    if (act === "propose" && !dt) { m.textContent = "Pick the other date first."; $("dt").focus(); return; }
+    if (act === "cancel" && !confirm("Cancel this transfer request? Carswell is told by email.")) return;
+    if (act === "shipped" && !confirm("Mark it shipped? Normally the inventory sync does this by itself.")) return;
+    localStorage.setItem("lwh_tr_name", nm);
+    document.querySelectorAll("[data-a]").forEach((b) => (b.disabled = true));
+    m.className = "msg"; m.textContent = "Saving...";
+    try {
+      await call("tr_link_act", { name: nm, act, date: dt || null, note: nt });
+      T = await call("tr_link_get");
+      const done = { confirm: "Confirmed. Carswell gets an email.", propose: `Sent. Carswell gets an email asking to move it to ${day(dt)}.`,
+                     shipped: "Marked shipped.", cancel: "Cancelled. Carswell gets an email." }[act];
+      render(done); window.scrollTo(0, document.body.scrollHeight);
+    } catch (e) {
+      m.className = "msg err"; m.textContent = e.message;
+      document.querySelectorAll("[data-a]").forEach((b) => (b.disabled = false));
+    }
+  }
+
+  (async () => {
+    if (!/^[0-9a-f]{48}$/.test(link)) { $("view").innerHTML = `<div class="card">This link is not complete. Open it again from the email.</div>`; return; }
+    try { T = await call("tr_link_get"); render(); }
+    catch (e) { $("view").innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+  })();
+})();
+</script>
+</body>
+</html>

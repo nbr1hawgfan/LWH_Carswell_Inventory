@@ -85,7 +85,7 @@
     const first = $("modalBody").querySelector("input,select,textarea");
     if (first) setTimeout(() => first.focus(), 30);
   }
-  function closeModal() { $("modal").hidden = true; if (modalOnClose) { const f = modalOnClose; modalOnClose = null; f(); } }
+  function closeModal() { $("modal").hidden = true; $("modal").classList.remove("wide"); if (modalOnClose) { const f = modalOnClose; modalOnClose = null; f(); } }
   function confirmBox(title, html, okLabel, okCls) {
     return new Promise((resolve) => {
       let answered = false;
@@ -138,13 +138,17 @@
     $("historyTab").hidden = !S.features.unit_history;
     $("ordersTab").hidden = !S.features.open_orders;
     $("usersTab").hidden = S.role !== "admin";
+    $("transfersTab").hidden = !S.features.transfers;
     applyTerms();
     busy(true, "Loading inventory");
     try {
       await loadDashboard();
       if (S.features.cycle_counts && window.Counts) window.Counts.summary();
+      S.features.transfers = !!feat().transfers;            // dashboard copy is fresh: no sign-out needed
+      $("transfersTab").hidden = !S.features.transfers;
+      if (S.features.transfers && window.Transfers) window.Transfers.summary();
       const hashTab = (location.hash || "").replace("#", "");
-      showTab(["inventory", "items", "transactions", "orders", "counts", "history", "tags", "tools", "users"].includes(hashTab) ? hashTab : "dashboard");
+      showTab(["inventory", "items", "transactions", "transfers", "orders", "counts", "history", "tags", "tools", "users"].includes(hashTab) ? hashTab : "dashboard");
     } catch (e) { fail(e); }
     finally { busy(false); }
   }
@@ -809,9 +813,10 @@
     if (name === "orders" && !S.features.open_orders) name = "dashboard";
     if (name === "users" && S.role !== "admin") name = "dashboard";
     if (name === "tools" && !S.features.tools) name = "dashboard";
+    if (name === "transfers" && !S.features.transfers) name = "dashboard";
     S.tab = name;
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-    ["dashboard", "inventory", "items", "transactions", "orders", "counts", "history", "tags", "tools", "users"].forEach((t) => ($("tab-" + t).hidden = t !== name));
+    ["dashboard", "inventory", "items", "transactions", "transfers", "orders", "counts", "history", "tags", "tools", "users"].forEach((t) => ($("tab-" + t).hidden = t !== name));
     try { history.replaceState(null, "", name === "dashboard" ? location.pathname : "#" + name); } catch { /* ignore */ }
     if (name === "inventory" && !S.lastSearch) search(1);
     if (name === "transactions" && !S.tx) loadTx(false);
@@ -820,6 +825,7 @@
     if (name === "history" && window.UnitHistory) window.UnitHistory.show();
     if (name === "orders" && window.Orders) window.Orders.show();
     if (name === "users" && window.Users) window.Users.show();
+    if (name === "transfers" && window.Transfers) window.Transfers.show();
     window.scrollTo(0, 0);
   }
 
