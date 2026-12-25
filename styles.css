@@ -449,6 +449,12 @@ tr.inactive td{color:var(--muted)}
 .t46-grid dt{font-weight:700}
 .t46-grid dd{margin:0;font-family:"Courier New",monospace;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .t46-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:7.5pt;color:#333}
+.t46-codes{display:flex;gap:.14in;margin-top:.06in;border-top:1px solid #000;padding-top:.05in}
+.t46-code{flex:1 1 0;min-width:0}
+.t46-code:first-child{flex-grow:1.35}
+.t46-codelab{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.t46-code svg{display:block;width:100%;height:.5in}
+.t46-codetxt{font-family:"Courier New",monospace;font-weight:700;font-size:12pt;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t46-note{font-size:8pt;font-weight:700;text-align:center;margin-top:2px}
 #tagPrint{display:none}
 @media print{

@@ -50,6 +50,7 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+3.0.1 (2026-12-25): 4x6 tag: bay removed; Item # and Vendor get their own scannable Code 128 barcodes (`v3.tag.codes`).
 3.0.0 (2026-12-25): Carswell's own design language (`carswell.css` + `carswell.js`): navy sidebar with icon tabs (icon rail on
   tablets, bottom bar on phones), white top bar with page title and live sync dot, rounded cards, pill buttons, two-panel sign-in.
   Vendors (`features.brands`): brand cards on the Dashboard, Top Items moved up under the totals with a Vendor column,

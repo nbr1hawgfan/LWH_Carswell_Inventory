@@ -3,7 +3,9 @@
      big       field for the large barcode (Nissan: customer_id = Return Auth)
      fallback  field used when "big" is blank (Nissan: lwh_id = Control #), and the tag says so
      small     second, smaller barcode (Nissan: lwh_id)
-     fields    the text lines under the barcodes
+     fields    the text lines under the barcodes ("bay" adds the big Bay box; leave it out to hide the bay)
+     codes     extra scannable barcodes in a row of their own, e.g. ["item_number", "vendor"] (Carswell);
+               a field shown here is left out of the text lines
      brand     "customer" = the customer's name only: no Logistics Warehouse / ArcBest name and no LWH
                warehouse code (CFMoto: the tag travels with the unit to the dealer)
    Labels come from the customer's column names, so CFMoto / ArcBest only need their own config. */
@@ -31,7 +33,8 @@
     let bigKey = c.big, bigVal = val(row, c.big), note = "";
     if (!bigVal) { bigKey = c.fallback; bigVal = val(row, c.fallback); note = `No ${label(c.big)} on file: large barcode is the ${label(c.fallback)}`; }
     const smallVal = c.small && c.small !== bigKey ? val(row, c.small) : "";
-    const lines = (c.fields || []).filter((k) => k !== "bay").map((k) => [label(k), val(row, k)]).filter(([, v]) => v);
+    const codes = (c.codes || []).map((k) => [k, val(row, k)]).filter(([, v]) => v);
+    const lines = (c.fields || []).filter((k) => k !== "bay" && !codes.some(([ck]) => ck === k)).map((k) => [label(k), val(row, k)]).filter(([, v]) => v);
     const custOnly = c.brand === "customer";
     const custName = esc((A.cfg.fileBase || A.S.dash.customer.name || "").toUpperCase());
     return `<div class="t46">
@@ -48,6 +51,9 @@
           <div>${esc(label(c.small))} ${esc(smallVal)}</div></div>` : '<div class="t46-small"></div>'}
         ${(c.fields || []).includes("bay") ? `<div class="t46-bay">Bay<b>${esc(val(row, "bay"))}</b></div>` : ""}
       </div>
+      ${codes.length ? `<div class="t46-codes">${codes.map(([k, v]) => `<div class="t46-code">
+        <div class="t46-codelab">${esc(label(k))}</div><svg data-bc="${esc(v)}" data-size="code"></svg>
+        <div class="t46-codetxt">${esc(v)}</div></div>`).join("")}</div>` : ""}
       <dl class="t46-grid">${lines.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       <div class="t46-foot"><span>${custOnly ? "" : esc(row.location || "")}</span><span>Printed ${esc(new Date().toLocaleDateString("en-US"))}</span></div>
     </div>`;
@@ -56,11 +62,11 @@
   function draw(root) {
     if (!window.JsBarcode) return false;
     root.querySelectorAll("svg[data-bc]").forEach((svg) => {
-      const v = svg.getAttribute("data-bc"), big = svg.dataset.size === "big";
+      const v = svg.getAttribute("data-bc"), big = svg.dataset.size === "big", code = svg.dataset.size === "code";
       if (!v) { svg.remove(); return; }
       try {
         window.JsBarcode(svg, v, { format: "CODE128", displayValue: false, margin: 0,
-          width: big ? (v.length > 16 ? 2 : 3) : (v.length > 10 ? 1.4 : 2), height: big ? 120 : 44 });
+          width: big ? (v.length > 16 ? 2 : 3) : (v.length > 10 ? 1.4 : 2), height: big ? 120 : code ? 50 : 44 });
         svg.setAttribute("preserveAspectRatio", "none");
       } catch { svg.outerHTML = '<span class="bc-err">Can\'t make a barcode for this value</span>'; }
     });
