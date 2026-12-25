@@ -106,11 +106,20 @@ function byItem_(rows) {
   const m = {};
   rows.forEach(r => {
     const k = r.item_number || '(no item #)';
-    if (!m[k]) m[k] = { item: k, desc: r.item_description || '', pallets: 0, qty: 0 };
+    if (!m[k]) m[k] = { item: k, desc: r.item_description || '', vendor: vName_(r.vendor), pallets: 0, qty: 0 };
     m[k].pallets += 1; m[k].qty += Number(r.qty) || 0;
   });
   return Object.keys(m).sort().map(k => m[k]);
 }
+// on hand / received / shipped per vendor (brand)
+function byVendor_(onHand, inbound, outbound) {
+  const m = {};
+  const add = (rows, f) => rows.forEach(r => { const k = vName_(r.vendor); m[k] = m[k] || { vendor: k, onhand: 0, qty: 0, models: new Set(), inn: 0, out: 0 }; f(m[k], r); });
+  add(onHand, (v, r) => { v.onhand++; v.qty += Number(r.qty) || 0; v.models.add(r.item_number); });
+  add(inbound, (v) => { v.inn++; }); add(outbound, (v) => { v.out++; });
+  return Object.keys(m).sort((a, b) => m[b].onhand - m[a].onhand || a.localeCompare(b)).map(k => Object.assign(m[k], { models: m[k].models.size }));
+}
+function vName_(v) { v = String(v || '').trim(); return v ? v.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : 'Not recorded'; }
 const sumQty_ = rows => rows.reduce((a, r) => a + (Number(r.qty) || 0), 0);
 const loads_ = rows => new Set(rows.map(r => r.inv_receipt)).size;
 
@@ -129,8 +138,8 @@ function buildHtml_(onHand, inbound, outbound, period, meta) {
 
   const MAX = 60;
   const lines = (rows, who) => rows.length === 0 ? '<p style="font-size:15px;color:#555;">None.</p>' :
-    table(['Date', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', who, 'Receipt'],
-      rows.slice(0, MAX).map(r => [fmtDay_(r.date), r.item_number, r.item_description, r.serial, r.lot, fmtN_(r.qty), r.shipper || r.consignee || '', r.inv_receipt]), [5]) +
+    table(['Date', 'Vendor', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', who, 'Receipt'],
+      rows.slice(0, MAX).map(r => [fmtDay_(r.date), vName_(r.vendor), r.item_number, r.item_description, r.serial, r.lot, fmtN_(r.qty), r.shipper || r.consignee || '', r.inv_receipt]), [6]) +
     (rows.length > MAX ? '<p style="font-size:14px;color:#555;">Showing ' + MAX + ' of ' + rows.length + ' lines. All lines are in the attached Excel file.</p>' : '');
 
   const stale = meta.inventory_as_of && (Date.now() - new Date(meta.inventory_as_of).getTime()) > 3 * 3600 * 1000;
@@ -145,8 +154,10 @@ function buildHtml_(onHand, inbound, outbound, period, meta) {
       tile(fmtN_(onHand.length), 'Mowers on hand') + tile(fmtN_(sumQty_(onHand)), 'Qty on hand') +
       tile(fmtN_(inbound.length), 'Mowers received') + tile(fmtN_(outbound.length), 'Mowers shipped') +
     '</tr></table>' +
+    h2('By Vendor') +
+    table(['Vendor', 'Mowers on hand', 'Models', 'Received', 'Shipped'], byVendor_(onHand, inbound, outbound).map(v => [v.vendor, fmtN_(v.onhand), fmtN_(v.models), fmtN_(v.inn), fmtN_(v.out)]), [1, 2, 3, 4]) +
     h2('On Hand by Item') +
-    (onHand.length ? table(['Item #', 'Description', 'Mowers', 'Qty'], byItem_(onHand).map(r => [r.item, r.desc, fmtN_(r.pallets), fmtN_(r.qty)]), [2, 3])
+    (onHand.length ? table(['Vendor', 'Item #', 'Description', 'Mowers', 'Qty'], byItem_(onHand).map(r => [r.vendor, r.item, r.desc, fmtN_(r.pallets), fmtN_(r.qty)]), [3, 4])
                    : '<p style="font-size:15px;color:#555;">No inventory on hand.</p>') +
     h2('Received (' + inbound.length + ' mowers, ' + loads_(inbound) + ' loads)') + lines(inbound, 'Shipper') +
     h2('Shipped (' + outbound.length + ' mowers, ' + loads_(outbound) + ' loads)') + lines(outbound, 'Consignee') +
@@ -164,23 +175,25 @@ function buildExcel_(onHand, inbound, outbound, period, meta) {
     const sumRows = [[CUST_NAME + ' Daily Inventory Report', ''], ['Activity for', period],
       ['Inventory as of', fmtTime_(meta.inventory_as_of)], ['', ''],
       ['Mowers on hand', onHand.length], ['Qty on hand', sumQty_(onHand)],
-      ['Mowers received', inbound.length], ['Mowers shipped', outbound.length], ['', ''], ['Item #', 'Description', 'Mowers', 'Qty']];
-    const items = byItem_(onHand).map(r => [r.item, r.desc, r.pallets, r.qty]);
+      ['Mowers received', inbound.length], ['Mowers shipped', outbound.length], ['', ''], ['Vendor', 'Mowers on hand', 'Received', 'Shipped']]
+      .concat(byVendor_(onHand, inbound, outbound).map(v => [v.vendor, v.onhand, v.inn, v.out]))
+      .concat([['', ''], ['Vendor', 'Item #', 'Description', 'Mowers']]);
+    const items = byItem_(onHand).map(r => [r.vendor, r.item, r.desc, r.pallets]);
     const pad = r => r.concat(Array(4 - r.length).fill(''));
     sum.getRange(1, 1, sumRows.length + items.length, 4).setValues(sumRows.map(pad).concat(items));
     sum.getRange(1, 1).setFontSize(14).setFontWeight('bold');
-    sum.getRange(10, 1, 1, 4).setFontWeight('bold').setBackground(BLACK).setFontColor('#ffffff');
+    [10, sumRows.length].forEach(row => sum.getRange(row, 1, 1, 4).setFontWeight('bold').setBackground(BLACK).setFontColor('#ffffff'));
     sum.autoResizeColumns(1, 4);
 
     sheet_(ss, 'On Hand',
-      ['Warehouse', 'Bay', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', 'Date Received', 'Age (Days)', 'Control #', 'INV Receipt', 'Bill-To Ref'],
-      onHand.map(r => [r.warehouse, r.bay, r.item_number, r.item_description, r.serial, r.lot, r.qty, r.arrived, r.days, r.control, r.inv_receipt, r.bill_to_ref]));
+      ['Warehouse', 'Bay', 'Vendor', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', 'Date Received', 'Age (Days)', 'Control #', 'INV Receipt', 'Bill-To Ref'],
+      onHand.map(r => [r.warehouse, r.bay, vName_(r.vendor), r.item_number, r.item_description, r.serial, r.lot, r.qty, r.arrived, r.days, r.control, r.inv_receipt, r.bill_to_ref]));
     sheet_(ss, 'Received',
-      ['Date', 'Warehouse', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', 'Shipper', 'Carrier', 'Trailer', 'Seal', 'INV Receipt', 'Bill-To Ref', 'Control #'],
-      inbound.map(r => [r.date, r.warehouse, r.item_number, r.item_description, r.serial, r.lot, r.qty, r.shipper, r.carrier, r.trailer, r.seal, r.inv_receipt, r.bill_to_ref, r.control]));
+      ['Date', 'Warehouse', 'Vendor', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', 'Shipper', 'Carrier', 'Trailer', 'Seal', 'INV Receipt', 'Bill-To Ref', 'Control #'],
+      inbound.map(r => [r.date, r.warehouse, vName_(r.vendor), r.item_number, r.item_description, r.serial, r.lot, r.qty, r.shipper, r.carrier, r.trailer, r.seal, r.inv_receipt, r.bill_to_ref, r.control]));
     sheet_(ss, 'Shipped',
-      ['Date', 'Warehouse', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', 'Consignee', 'Carrier', 'Trailer', 'Seal', 'INV Receipt', 'Bill-To Ref', 'Control #'],
-      outbound.map(r => [r.date, r.warehouse, r.item_number, r.item_description, r.serial, r.lot, r.qty, r.consignee, r.carrier, r.trailer, r.seal, r.inv_receipt, r.bill_to_ref, r.control]));
+      ['Date', 'Warehouse', 'Vendor', 'Item #', 'Description', 'Serial Number', 'Lot #', 'Qty', 'Consignee', 'Carrier', 'Trailer', 'Seal', 'INV Receipt', 'Bill-To Ref', 'Control #'],
+      outbound.map(r => [r.date, r.warehouse, vName_(r.vendor), r.item_number, r.item_description, r.serial, r.lot, r.qty, r.consignee, r.carrier, r.trailer, r.seal, r.inv_receipt, r.bill_to_ref, r.control]));
     SpreadsheetApp.flush();
 
     const url = 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=xlsx';

@@ -563,72 +563,7 @@ td.del-cell{white-space:normal;min-width:320px}
 body.scanning{overflow:hidden}
 .toolbar .cam-btn,.tx-search .cam-btn{align-self:stretch}
 
-/* =====================================================================
-   MOWER LOOK (2.0): lawn stripes, slanted heavy type, spec-plate totals,
-   fresh-cut green for good results, safety orange for warnings.
-   Everything below overrides the template; delete this block to go back.
-   ===================================================================== */
-:root{
-  --slant:"Barlow Condensed","Oswald","Arial Narrow",Arial,sans-serif;
-  --turf:#3E7B2C; --turf-2:#4A8C35; --turf-dark:#2C5E1F;
-  --good:#2E7D32; --good-tint:#E6F2E2;
-  --amber:#B4530A; --amber-tint:#FFEBD8;
-  --plate:#0B2B57; --plate-2:#123A70;
-  --wash:#F3F5F0;
-}
-/* slanted heavy headings, like a decal on a mower hood */
-h1,h2,.masthead h1,.login-card h1,.hero-label,.tab,.big-stat,.totals .num,.cc-card .acc,.stat .num,.tk h2,.tk h3{
-  font-family:var(--slant);font-style:italic;font-weight:800;letter-spacing:.3px}
-.tab{font-weight:700;font-size:20px}
-.card h2{font-size:24px}
-
-/* lawn stripes: wide alternating bands, the way a striped lawn looks from the road */
-.masthead{background:
-  linear-gradient(100deg,transparent 0,transparent calc(100% - 420px),var(--black) calc(100% - 420px)),
-  repeating-linear-gradient(100deg,#0054A5 0 90px,#0B62B8 90px 180px)}
-.masthead h1{font-size:32px}
-.badge{color:var(--red);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-
-/* sign-in: a striped field of turf with the Carswell-blue card on top */
-.login{background:
-  radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.10),rgba(0,0,0,.25) 75%),
-  repeating-linear-gradient(100deg,var(--turf) 0 110px,var(--turf-2) 110px 220px)}
-.login-card{border-top:8px solid var(--red);border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.login-top{display:flex;align-items:center;justify-content:space-between}
-.mower-art{width:130px;height:82px;color:var(--red)}
-.nowrap{white-space:nowrap}
-.login-card h1{font-size:36px}
-
-/* totals as equipment spec plates */
-.totals{border:0;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.totals>div,.totals>div+div{position:relative;border:0;box-shadow:none;border-radius:6px;padding:16px 18px 14px;
-  background:linear-gradient(160deg,var(--plate-2),var(--plate));color:#fff;overflow:hidden}
-.totals>div::before{content:"";position:absolute;inset:6px;border-radius:3px;pointer-events:none;
-  background:radial-gradient(circle at 0 0,#9FB4CF 2px,transparent 2.6px) 0 0/100% 100% no-repeat,
-             radial-gradient(circle at 100% 0,#9FB4CF 2px,transparent 2.6px),
-             radial-gradient(circle at 0 100%,#9FB4CF 2px,transparent 2.6px),
-             radial-gradient(circle at 100% 100%,#9FB4CF 2px,transparent 2.6px)}
-.totals .num,.totals>div:first-child .num{color:#fff;font-size:44px;line-height:1}
-.totals .lbl{color:#C9D8EC;text-transform:uppercase;letter-spacing:1px;font-size:13px;font-weight:600}
-.totals>div.plate-main{background:repeating-linear-gradient(100deg,#0054A5 0 60px,#0B62B8 60px 120px)}
-.plate-icon{position:absolute;right:10px;bottom:6px;width:86px;height:54px;color:rgba(255,255,255,.22)}
-
-/* cards: navy cap like the plates, warm off-white page */
-body{background:var(--wash)}
-.card{background:var(--white);border-top-color:var(--plate);border-radius:6px}
-.panel>.hero-search{background:var(--white);border-radius:6px;padding:14px 16px;border:1px solid var(--line)}
-/* fresh-cut green = in, safety orange = aging */
-.act-in{background:var(--good)} .act-out{background:var(--plate)}
-.act-legend i.in{background:var(--good)}
-.hbar.old .fill{background:var(--amber)}
-.tab.active{border-bottom-color:var(--good)}
-@media (max-width:760px){
-  .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .masthead{background:repeating-linear-gradient(100deg,#0054A5 0 70px,#0B62B8 70px 140px)}
-  .mower-art{width:90px;height:56px}
-  .plate-icon{top:8px;bottom:auto;right:8px;width:56px;height:35px}
-}
-
+/* The Carswell look (sidebar, rounded cards, brand cards) lives in carswell.css, loaded after this file. */
 /* ---------- inventory alerts (alerts.js) ---------- */
 .new-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:12px 20px;
   background:var(--good-tint,#E6F2E2);border-bottom:3px solid var(--good,#2E7D32);font-size:18px}

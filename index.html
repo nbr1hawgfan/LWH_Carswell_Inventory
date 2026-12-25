@@ -10,14 +10,23 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="carswell.css">
 <script src="config.js"></script>
 </head>
 <body>
 
 <!-- Sign in -->
 <main id="login" class="login" hidden>
+  <section class="login-art" aria-hidden="true">
+    <div class="login-art-in">
+      <span class="login-kicker">Carswell-OEI</span>
+      <span class="login-big">Mower<br>Inventory</span>
+      <svg class="mower-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" fill="currentColor" aria-hidden="true"><path d="M7 27.5c0-1.4 1.1-2.5 2.5-2.5H43v5.5a2 2 0 0 1-2 2H11a4 4 0 0 1-4-4z"/><path d="M7 24l5-4h19v5H7z"/><rect x="27" y="16" width="13" height="5" rx="2"/><path d="M36 17V7.5A2.5 2.5 0 0 1 38.5 5h1A2.5 2.5 0 0 1 42 7.5V18z"/><rect x="42" y="11" width="13" height="11" rx="2"/><rect x="50" y="7" width="3" height="5" rx="1"/><path d="M29.6 19.4l-7-10.8 2.5-1.6 7 10.8z"/><rect x="18.5" y="5.5" width="8" height="3" rx="1.5"/><path d="M13.5 26l-1.6 5.5 2.6.8 1.6-5.5z"/><circle cx="48" cy="29" r="9.5"/><circle cx="48" cy="29" r="3.8" fill="#fff" fill-opacity=".85"/><circle cx="12" cy="34" r="5"/><circle cx="12" cy="34" r="1.8" fill="#fff" fill-opacity=".85"/></svg>
+      <span class="login-note">Every mower we store for you: on hand, received, shipped and serial history.</span>
+    </div>
+  </section>
   <div class="login-card">
-    <div class="login-top"><div class="badge big">LWH</div><svg class="mower-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" fill="currentColor" aria-hidden="true"><path d="M7 27.5c0-1.4 1.1-2.5 2.5-2.5H43v5.5a2 2 0 0 1-2 2H11a4 4 0 0 1-4-4z"/><path d="M7 24l5-4h19v5H7z"/><rect x="27" y="16" width="13" height="5" rx="2"/><path d="M36 17V7.5A2.5 2.5 0 0 1 38.5 5h1A2.5 2.5 0 0 1 42 7.5V18z"/><rect x="42" y="11" width="13" height="11" rx="2"/><rect x="50" y="7" width="3" height="5" rx="1"/><path d="M29.6 19.4l-7-10.8 2.5-1.6 7 10.8z"/><rect x="18.5" y="5.5" width="8" height="3" rx="1.5"/><path d="M13.5 26l-1.6 5.5 2.6.8 1.6-5.5z"/><circle cx="48" cy="29" r="9.5"/><circle cx="48" cy="29" r="3.8" fill="#fff" fill-opacity=".85"/><circle cx="12" cy="34" r="5"/><circle cx="12" cy="34" r="1.8" fill="#fff" fill-opacity=".85"/></svg></div>
+    <div class="login-top"><div class="badge big">LWH</div></div>
     <h1 id="loginTitle">Inventory</h1>
     <p class="muted">Logistics Warehouse, Inc. &middot; <span id="loginAcct" class="nowrap">Carswell-OEI</span> account</p>
     <label for="pin">Enter your 6-digit PIN</label>
@@ -29,39 +38,41 @@
 
 <!-- App -->
 <div id="app" hidden>
-  <header class="masthead">
-    <div class="mast-red">
+  <aside class="side">
+    <div class="side-brand">
       <div class="badge">LWH</div>
-      <div class="mast-text">
-        <h1><span id="appTitle">Inventory</span><span id="mastAcct" class="mast-acct">Carswell-OEI</span></h1>
-        <p id="asOf" class="as-of">Logistics Warehouse, Inc.</p>
-      </div>
+      <div class="side-names"><span id="appTitle" class="side-title">Inventory</span><span id="mastAcct" class="mast-acct">Carswell-OEI</span></div>
     </div>
-    <div class="mast-black">
-      <div class="wx" id="wx" aria-live="polite">
-        <span id="wxTime" class="wx-time"></span>
-        <span id="wxNow" class="wx-now"></span>
-        <span id="wxDay" class="wx-day"></span>
-      </div>
-      <div class="who">
-        <span id="userName"></span><span id="roleTag" class="role-tag" hidden>LWH</span>
-        <button id="alertsBtn" class="link-btn" hidden>Alerts</button>
-        <button id="logoutBtn" class="link-btn">Sign out</button>
-      </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" data-tab="dashboard" role="tab"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></button>
+      <button class="tab" data-tab="inventory" role="tab"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Inventory</span></button>
+      <button class="tab" data-tab="items" role="tab"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Items</span></button>
+      <button class="tab" data-tab="transactions" role="tab"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4l-3 3M7 4l3 3"/><path d="M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Transactions</span> <span id="txBadge" class="tab-badge" hidden></span></button>
+      <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span>Open Orders</span></button>
+      <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>Cycle Counts</span> <span id="countsBadge" class="tab-badge" hidden></span></button>
+      <button class="tab" data-tab="history" role="tab" id="historyTab" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Serial History</span></button>
+      <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span>4x6 Tags</span></button>
+      <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z"/></svg><span>Warehouse Tools</span></button>
+      <button class="tab" data-tab="users" role="tab" id="usersTab" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.8.8 3 2.6 3.5 5.4"/></svg><span>Users</span></button>
+    </nav>
+    <div class="side-foot">Stored and shipped by<br><b>Logistics Warehouse, Inc.</b><br>Fort Smith, AR</div>
+  </aside>
+  <header class="masthead topbar">
+    <div class="tb-title">
+      <h1 id="pageTitle">Dashboard</h1>
+      <p id="asOf" class="as-of">Logistics Warehouse, Inc.</p>
+    </div>
+    <div class="wx" id="wx" aria-live="polite">
+      <span id="wxTime" class="wx-time"></span>
+      <span id="wxNow" class="wx-now"></span>
+      <span id="wxDay" class="wx-day"></span>
+    </div>
+    <div class="who">
+      <span class="who-name"><span id="userName"></span><span id="roleTag" class="role-tag" hidden>LWH</span></span>
+      <button id="alertsBtn" class="link-btn bell" hidden title="Alerts" aria-label="Alerts"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span>Alerts</span></button>
+      <button id="logoutBtn" class="link-btn">Sign out</button>
     </div>
   </header>
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
-    <button class="tab" data-tab="inventory" role="tab">Inventory</button>
-    <button class="tab" data-tab="items" role="tab">Items</button>
-    <button class="tab" data-tab="transactions" role="tab">Transactions <span id="txBadge" class="tab-badge" hidden></span></button>
-    <button class="tab" data-tab="orders" role="tab" id="ordersTab" hidden>Open Orders</button>
-    <button class="tab" data-tab="counts" role="tab" id="countsTab" hidden>Cycle Counts <span id="countsBadge" class="tab-badge" hidden></span></button>
-    <button class="tab" data-tab="history" role="tab" id="historyTab" hidden>Serial History</button>
-    <button class="tab" data-tab="tags" role="tab" id="tagsTab" hidden>4x6 Tags</button>
-    <button class="tab" data-tab="tools" role="tab" id="toolsTab" hidden>Warehouse Tools</button>
-    <button class="tab" data-tab="users" role="tab" id="usersTab" hidden>Users</button>
-  </nav>
   <div id="newBanner" class="new-banner" hidden role="status">
     <span id="newBannerText"></span>
     <span class="new-banner-btns"><button id="newBannerGo" class="btn primary" type="button">See transactions</button><button id="newBannerOk" class="btn" type="button">Got it</button></span>
@@ -90,6 +101,22 @@
         <div><span class="num" id="tBays">-</span><span class="lbl">Bays in use</span></div>
       </section>
 
+      <section class="brands" id="brandCards" hidden>
+        <div class="brands-head"><h2>On hand by brand</h2><div class="brand-split" id="brandSplit" aria-hidden="true"></div></div>
+        <div class="brand-list" id="brandList"></div>
+      </section>
+      <div class="cards cards-top">
+        <article class="card wide top-items" id="cardTop">
+          <div class="card-head">
+            <h2>Top items by <span data-term="units">pallets</span></h2>
+            <button class="btn small" data-goto="items">All items</button>
+          </div>
+          <div class="table-wrap short"><table id="dashTop"><thead><tr>
+            <th>Item #</th><th>Description</th><th id="dashTopVendorTh" hidden>Vendor</th><th class="r" data-term="Units">Pallets</th><th class="r">Qty</th><th class="r">Bays</th><th class="r">Oldest (days)</th>
+          </tr></thead><tbody></tbody></table></div>
+        </article>
+      </div>
+
       <div class="cards">
         <article class="card" id="cardCounts" hidden>
           <h2>Cycle counts</h2>
@@ -106,15 +133,6 @@
         <article class="card">
           <h2>Last 14 days</h2>
           <div id="dashActivity"></div>
-        </article>
-        <article class="card wide">
-          <div class="card-head">
-            <h2>Top items by <span data-term="units">pallets</span></h2>
-            <button class="btn small" data-goto="items">All items</button>
-          </div>
-          <div class="table-wrap short"><table id="dashTop"><thead><tr>
-            <th>Item #</th><th>Description</th><th class="r" data-term="Units">Pallets</th><th class="r">Qty</th><th class="r">Bays</th><th class="r">Oldest (days)</th>
-          </tr></thead><tbody></tbody></table></div>
         </article>
         <article class="card wide" id="cardItemColors" hidden>
           <div class="card-head">
@@ -234,10 +252,12 @@
         <input id="txQ" type="search" placeholder="Find in these transactions: item #, bill-to ref, INV receipt, LWH ID, Customer ID, shipper" aria-label="Find in transactions">
         <button id="txCam" class="btn cam-btn" type="button" data-cam hidden>Scan</button>
       </div>
+      <div class="vpicks" id="txVendors" hidden></div>
       <div class="seg" id="txSeg">
         <button class="seg-btn active" data-view="loads">Loads</button>
         <button class="seg-btn" data-view="pallets" data-term="Units">Pallets</button>
         <button class="seg-btn" data-view="partners">By shipper</button>
+        <button class="seg-btn" data-view="vendors" id="txVendorsBtn">By vendor</button>
       </div>
       <div id="txFilter" class="filter-bar" hidden>
         <span id="txFilterText"></span>
@@ -365,6 +385,7 @@
       <div class="card no-print" style="margin-bottom:16px"><h2>Warehouse Tools <button type="button" id="utilClearActive" class="ghost" style="font-size:.6em;vertical-align:middle;margin-left:10px">Clear This Tool</button></h2><p class="hint">Calculators, converters and planners for the warehouse floor. Nothing here touches your inventory; notes and saved profiles stay on this device. "Clear This Tool" resets whichever tool is open.</p>
         <div class="segmented" id="utilTabs">
           <button type="button" class="seg active" data-util="forklift">Forklift Inspection</button>
+          <button type="button" class="seg" data-util="loadplan">Load Planner</button>
           <button type="button" class="seg" data-util="calc">Calculator</button>
           <button type="button" class="seg" data-util="cube">Cube Calc</button>
           <button type="button" class="seg" data-util="convert">Converter</button>
@@ -421,6 +442,35 @@
           <button type="button" id="fiLifts" class="ghost">Saved Lifts</button>
         </div>
         <div id="fiPrintOutput" class="print-area"></div>
+      </div>
+
+      <div id="utilLoadplan" class="card util-panel no-print" hidden>
+        <h3>Mower Load Planner</h3>
+        <p class="hint">How many mower crates fit on a trailer or box truck, and how many trucks a shipment needs. Crate sizes you save stay on this device.</p>
+        <div class="grid-2">
+          <label>Trailer / truck<select id="lpEquip"></select></label>
+          <label>Saved crate<select id="lpCrate"></select></label>
+        </div>
+        <div id="lpCustom" class="grid-3" hidden>
+          <label>Inside length (in)<input id="lpTL" inputmode="decimal"></label>
+          <label>Inside width (in)<input id="lpTW" inputmode="decimal"></label>
+          <label>Inside height (in)<input id="lpTH" inputmode="decimal"></label>
+          <label>Max payload (lb)<input id="lpTLb" inputmode="numeric"></label>
+        </div>
+        <div class="grid-3">
+          <label>Crate length (in)<input id="lpL" inputmode="decimal" placeholder="e.g. 78"></label>
+          <label>Crate width (in)<input id="lpW" inputmode="decimal" placeholder="e.g. 58"></label>
+          <label>Crate height (in)<input id="lpH" inputmode="decimal" placeholder="e.g. 46"></label>
+        </div>
+        <div class="grid-3">
+          <label>Crate weight (lb, optional)<input id="lpLb" inputmode="decimal" placeholder="e.g. 650"></label>
+          <label>Stack up to<select id="lpStack"><option value="1">1 high (no stacking)</option><option value="2">2 high</option><option value="3">3 high</option></select></label>
+          <label>Mowers to ship (optional)<input id="lpQty" inputmode="numeric" placeholder="e.g. 36"></label>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px"><input id="lpRotate" type="checkbox" checked> Crates can be turned crosswise to fill the floor</label>
+        <div class="actions"><button type="button" id="lpSaveCrate" class="ghost">Save Crate Size</button><button type="button" id="lpDelCrate" class="ghost">Remove Saved Crate</button></div>
+        <div id="lpResult" style="margin-top:16px"></div>
+        <div id="lpDiagram" style="margin-top:10px"></div>
       </div>
 
       <div id="utilCalc" class="card util-panel no-print" hidden>
@@ -890,10 +940,12 @@
 <script src="app.js"></script>
 <script src="counts.js"></script>
 <script src="alerts.js"></script>
+<script src="carswell.js"></script>
 <script src="tools/distance.js"></script>
 <script src="tools/tools.js"></script>
 <script src="tools/cube.js"></script>
 <script src="tools/forklift.js"></script>
+<script src="tools/loadplan.js"></script>
 <script src="print.js"></script>
 <script src="tags.js"></script>
 <script src="users.js"></script>

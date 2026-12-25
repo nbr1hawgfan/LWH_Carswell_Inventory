@@ -50,13 +50,20 @@ Customer (inventory, transactions, tags, count results), LWH (also runs cycle co
 PINs are exactly 6 digits and unique within the app; there is always at least one admin.
 
 ## Version
+3.0.0 (2026-12-25): Carswell's own design language (`carswell.css` + `carswell.js`): navy sidebar with icon tabs (icon rail on
+  tablets, bottom bar on phones), white top bar with page title and live sync dot, rounded cards, pill buttons, two-panel sign-in.
+  Vendors (`features.brands`): brand cards on the Dashboard, Top Items moved up under the totals with a Vendor column,
+  Vendor column on transactions / loads / mowers / items, Transactions "By vendor" view and vendor chips (click to filter),
+  "By Vendor" sheet in Excel exports, vendor in search (`vendor:`). Daily email has a By Vendor table and Vendor columns.
+  New Mower Load Planner tool (vans, flatbeds, step deck, box trucks; mixed floor layout, stacking, weight, trucks needed).
+  Backend: `cust_item_vendor` map (cron every 15 min), vendor added to `cust_app_transactions`, `cust3_dashboard`, `cust_email_report`.
 2.3.0 (2026-12-21): Alerts: in-app "new since you last looked" banner and phone notifications for mowers received / shipped.
 2.2.0 (2026-12-21): Daily Forklift Inspection form in Warehouse Tools (device only, one-page print, blank form).
 2.1.0 (2026-12-18): Serial History tab (`features.unit_history`); `powershell/Add-Carswell-To-Unit-History.cmd` adds CARGR to the
   hourly unit history sync on the server and backfills.
 2.0.0 (2026-12-18): mower look: lawn-stripe header and turf sign-in, slanted Barlow Condensed headings (OFL, vendored),
   spec-plate totals with an original mower graphic, green for inbound / good, safety orange for aging. Wording says
-  Mowers instead of Pallets (`v3.terms`), daily email too. Styles are the MOWER LOOK block at the end of `styles.css`.
+  Mowers instead of Pallets (`v3.terms`), daily email too. (Replaced by the 3.0 look.)
 1.3.2 (2026-12-18): dock photos removed (not used for Carswell; `photos.js` dropped, `features.dock_photos` off).
 1.3.1 (2026-12-18): Cube Calculator added (Carswell pays freight by cube); Storage Revenue removed.
 1.3.0 (2026-12-18): Warehouse Tools tab (Toolkit tools minus messaging); summaries print through #printArea.

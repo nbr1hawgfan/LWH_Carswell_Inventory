@@ -50,7 +50,8 @@
   }
   const fail = (e) => { if (e && e.message !== "SESSION_EXPIRED") alert(e.message); };
 
-  const NUM_KEYS = new Set(["qty", "age_days", "pallets", "bays", "max_age", "loads", "expected_qty", "counted_qty", "diff"]);
+  const NUM_KEYS = new Set(["qty", "age_days", "pallets", "bays", "max_age", "loads", "expected_qty", "counted_qty", "diff",
+                            "in_loads", "in_units", "in_qty", "out_loads", "out_units", "out_qty", "net"]);
   const DATE_KEYS = new Set(["date_received", "date", "oldest", "first", "last"]);
 
   async function api(action, payload = {}) {
@@ -274,10 +275,12 @@
       <p class="act-sum"><strong>${num(tin)}</strong> ${units()} in, <strong>${num(tout)}</strong> out.
         <button class="btn link" data-goto="transactions">See transactions</button></p>`;
 
+    $("dashTopVendorTh").hidden = !brandsOn();
     $("dashTop").querySelector("tbody").innerHTML = d.items.slice(0, 10).map((i) => `<tr class="clickable" data-item="${esc(i.item_number)}" tabindex="0">
-        <td>${esc(i.item_number)}</td><td class="wrap">${esc(i.description)}</td><td class="r">${num(i.pallets)}</td>
+        <td>${esc(i.item_number)}</td><td class="wrap">${esc(i.description)}</td>${brandsOn() ? `<td>${vchip(i.vendor)}</td>` : ""}<td class="r">${num(i.pallets)}</td>
         <td class="r">${num(i.qty)}</td><td class="r">${num(i.bays)}</td><td class="r">${num(i.max_age)}</td></tr>`).join("")
-      || `<tr><td class="empty" colspan="6">No inventory on hand.</td></tr>`;
+      || `<tr><td class="empty" colspan="7">No inventory on hand.</td></tr>`;
+    renderBrands(d);
 
     renderItemColors();
 
@@ -295,6 +298,25 @@
     renderItems();
     window.dispatchEvent(new Event("lwh:dash"));   // alerts.js: new loads since this person last looked
   }
+
+  /* brand cards: one per vendor on hand, with its share of the fleet and the last 14 days in / out */
+  function renderBrands(d) {
+    const rows = (d.vendors || []).filter((v) => v.vendor !== "Not recorded" || (d.vendors || []).length === 1);
+    $("brandCards").hidden = !brandsOn() || !rows.length;
+    $("cardOrigins").hidden = $("cardOrigins").hidden || brandsOn();   // brand cards replace "On hand by origin"
+    if ($("brandCards").hidden) return;
+    const total = Math.max(1, Number(d.total_pallets) || 0);
+    $("brandSplit").innerHTML = rows.map((v) => `<span style="--v:${vcolor(v.vendor)};flex:${v.pallets}" title="${esc(vname(v.vendor))}: ${esc(plural(v.pallets, unit()))}"></span>`).join("");
+    $("brandList").innerHTML = rows.map((v) => {
+      const pct = Math.round(v.pallets / total * 100);
+      return `<button type="button" class="brand-card" data-find="${esc("vendor:" + quoteIfNeeded(v.vendor))}" style="--v:${vcolor(v.vendor)}" title="Show ${esc(vname(v.vendor))} ${esc(units())}">
+        <span class="brand-top"><span class="brand-name">${esc(vname(v.vendor))}</span><span class="brand-pct">${pct}%</span></span>
+        <span class="brand-num">${num(v.pallets)}</span><span class="brand-lbl">${esc(units())} on hand</span>
+        <span class="brand-meta"><span><b>${num(v.items)}</b> ${v.items === 1 ? "model" : "models"}</span><span><b>${num(v.in_14)}</b> in / <b>${num(v.out_14)}</b> out, 14 days</span><span>Oldest <b>${num(v.max_age)}</b> days</span></span>
+      </button>`;
+    }).join("");
+  }
+  $("brandList").addEventListener("click", (e) => { const b = e.target.closest("[data-find]"); if (b) runSearch(b.dataset.find); });
 
   /* ---------- type-ahead ---------- */
   /* On hand by item x color: one row per item, one column per color (largest first), totals both ways. */
@@ -461,6 +483,8 @@
   }
   function renderItems() {
     const f = $("itemFilter").value.trim().toUpperCase(), sf = $("itemShip").value, hasM = master().length > 0;
+    const catTh = $("itemTable").querySelector('th[data-sort="category"], th[data-sort="vendor"]');
+    if (catTh && brandsOn()) { catTh.dataset.sort = "vendor"; catTh.textContent = "Vendor"; }
     const { key, asc } = S.itemSort;
     $("itemShip").hidden = $("itemAllWrap").hidden = !hasM;
     $("itemTable").querySelectorAll(".ship-col").forEach((th) => (th.hidden = !hasM));
@@ -472,7 +496,7 @@
       $("itemShipSum").hidden = false;
     } else $("itemShipSum").hidden = true;
     let rows = all.filter((i) => (!f || (i.item_number || "").toUpperCase().includes(f) || (i.description || "").toUpperCase().includes(f) ||
-                                         (i.wms_description || "").toUpperCase().includes(f) || (i.category || "").toUpperCase().includes(f)) &&
+                                         (i.wms_description || "").toUpperCase().includes(f) || (i.category || "").toUpperCase().includes(f) || (i.vendor || "").toUpperCase().includes(f)) &&
                                  (!sf || (i.ship_to || "").toUpperCase() === sf));
     rows = rows.slice().sort((a, b) => {
       const x = a[key] ?? "", y = b[key] ?? "";
@@ -485,7 +509,7 @@
     });
     const cc = S.features.cycle_counts;
     $("itemTable").querySelector("tbody").innerHTML = rows.length ? rows.slice(0, 1000).map((i) => `<tr>
-        <td>${esc(i.item_number)}</td><td class="wrap">${esc(i.description)}${i.model && i.wms_description && i.wms_description !== i.model ? `<div class="sub">WMS: ${esc(i.wms_description)}</div>` : ""}</td><td>${esc(i.category || "")}</td>
+        <td>${esc(i.item_number)}</td><td class="wrap">${esc(i.description)}${i.model && i.wms_description && i.wms_description !== i.model ? `<div class="sub">WMS: ${esc(i.wms_description)}</div>` : ""}</td><td>${brandsOn() ? vchip(i.vendor) : esc(i.category || "")}</td>
         ${hasM ? `<td>${shipPill(i.ship_to)}</td>` : ""}<td class="r">${num(i.pallets)}</td><td class="r">${num(i.qty)}</td><td class="r">${num(i.bays)}</td>
         <td>${fmtDate(i.oldest)}</td><td class="r">${num(i.max_age)}</td>
         <td>${i.none ? `<span class="sub">None on hand</span>` : `<button class="btn link" data-item="${esc(i.item_number)}">View ${units()}</button>`}${cc && !i.none
@@ -506,7 +530,7 @@
   async function loadTx(log) {
     busy(true, "Loading transactions");
     try {
-      S.party = null;
+      S.party = null; S.vendor = null;
       S.tx = await api("transactions", { from: $("txFrom").value, to: $("txTo").value, direction: $("txDir").value, log: !!log });
       // Per-load item lines (item · description · color · units) for customers with tx_color on.
       (S.tx.loads || []).forEach((l) => {
@@ -528,14 +552,28 @@
     ["qty", "Qty"], ["location", "Warehouse"]];
 
   const feat = () => Object.assign({}, S.features, (S.dash && S.dash.customer && S.dash.customer.features) || {});
+  /* ---------- vendors / brands (features.brands) ---------- */
+  const brandsOn = () => !!feat().brands;
+  const VCOLORS = ["#0054A5", "#C8102E", "#1F7A3D", "#B4530A", "#5B3FA0", "#00758F"];
+  const vkey = (v) => String(v || "").trim().toUpperCase();
+  function vcolor(v) {
+    const known = ((S.dash && S.dash.vendors) || []).map((x) => vkey(x.vendor));
+    let i = known.indexOf(vkey(v));
+    if (i < 0) { i = 0; for (const ch of vkey(v)) i = (i * 31 + ch.charCodeAt(0)) >>> 0; }
+    return VCOLORS[i % VCOLORS.length];
+  }
+  const vname = (v) => String(v || "").trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) || "Not recorded";
+  const vchip = (v) => v ? String(v).split(/,\s*/).map((x) => `<span class="vchip" style="--v:${vcolor(x)}">${esc(vname(x))}</span>`).join(" ") : "";
+  window.Brand = { vchip, vcolor, vname };
   const txColor = () => !!feat().tx_color;
   const withColor = (cols) => !txColor() ? cols
     : cols.flatMap((c) => (c[0] === "item_description" ? [c, ["unique2", labelOf("unique2", "Color")]] : [c]));
-  const palletCols = () => withColor(S.dash && S.dash.has_customer_ids === false ? PALLET_COLS.filter(([k]) => k !== "customer_id") : PALLET_COLS)
-    .map(([k, l]) => [k, k === "lwh_id" ? labelOf("lwh_id", l) : k === "made_from" ? "From " + labelOf("lwh_id", "LWH ID") : k === "customer_id" ? labelOf("customer_id", l) : l]);
+  const palletCols = () => withVendor(withColor(S.dash && S.dash.has_customer_ids === false ? PALLET_COLS.filter(([k]) => k !== "customer_id") : PALLET_COLS)
+    .map(([k, l]) => [k, k === "lwh_id" ? labelOf("lwh_id", l) : k === "made_from" ? "From " + labelOf("lwh_id", "LWH ID") : k === "customer_id" ? labelOf("customer_id", l) : l]), "item_description");
   const loadColsBase = () => LOAD_COLS.map(([k, l]) => (k === "items" && txColor() ? ["items_full", "Items (Item # · Description · " + labelOf("unique2", "Color") + ")"]
                                                    : [k, k === "pallets" ? cap(units()) : l]));
-  const loadCols = () => loadColsBase();
+  const withVendor = (cols, after) => !brandsOn() ? cols : cols.flatMap((c) => (c[0] === after ? [c, ["vendor", "Vendor"]] : [c]));
+  const loadCols = () => withVendor(loadColsBase(), "items");
   const photoCol = () => !!(window.DockPhotos && window.DockPhotos.on());
 
   const OPEN_LABEL = "Not closed out yet";
@@ -547,10 +585,10 @@
     const t = S.tx, q = ($("txQ").value || "").trim().toUpperCase();
     if (!q) return { loads: t.loads, pallets: t.pallets };
     const has = (v) => String(v ?? "").toUpperCase().includes(q);
-    const loadHit = new Set(t.loads.filter((l) => [l.inv_receipt, l.bill_to_ref, l.items, l.items_full, l.shipper, l.consignee, l.carrier, l.trailer].some(has))
+    const loadHit = new Set(t.loads.filter((l) => [l.inv_receipt, l.bill_to_ref, l.items, l.items_full, l.shipper, l.consignee, l.carrier, l.trailer, l.vendor].some(has))
                                     .map((l) => l.inv_receipt));
     let pallets = t.pallets.filter((p) => loadHit.has(p.inv_receipt) ||
-      [p.item_number, p.item_description, p.bill_to_ref, p.inv_receipt, p.lwh_id, p.made_from, p.customer_id, p.lot_number, p.unique2].some(has));
+      [p.item_number, p.item_description, p.bill_to_ref, p.inv_receipt, p.lwh_id, p.made_from, p.customer_id, p.lot_number, p.unique2, p.vendor].some(has));
     // An outbound record gets a new LWH ID and keeps the original in made_from: pull in the other half of each
     // matched unit, so searching the inbound number also shows its outbound (and the other way round).
     const linked = new Set();
@@ -578,11 +616,42 @@
   }
 
   function filtered() {
-    const base = searched(), f = S.party;
+    let base = searched();
+    if (S.vendor) {   // one vendor: its units, and the loads that carried them
+      const pallets = base.pallets.filter((p) => vkey(p.vendor || "Not recorded") === vkey(S.vendor));
+      const ids = new Set(pallets.map((p) => p.inv_receipt));
+      base = { loads: base.loads.filter((l) => ids.has(l.inv_receipt)), pallets };
+    }
+    const f = S.party;
     if (!f) return base;
     const loads = base.loads.filter((l) => l.direction === f.direction && partyOf(l) === f.party);
     const ids = new Set(loads.map((l) => l.inv_receipt));
     return { loads, pallets: base.pallets.filter((p) => ids.has(p.inv_receipt)) };
+  }
+
+  function vendorRows() {
+    const m = new Map();
+    filtered().pallets.forEach((p) => {
+      const v = p.vendor || "Not recorded", r = m.get(v) || { vendor: v, in_loads: new Set(), in_units: 0, in_qty: 0, out_loads: new Set(), out_units: 0, out_qty: 0, first: p.date, last: p.date };
+      if (p.direction === "Inbound") { r.in_loads.add(p.inv_receipt); r.in_units++; r.in_qty += Number(p.qty) || 0; }
+      else { r.out_loads.add(p.inv_receipt); r.out_units++; r.out_qty += Number(p.qty) || 0; }
+      if (p.date < r.first) r.first = p.date; if (p.date > r.last) r.last = p.date;
+      m.set(v, r);
+    });
+    return [...m.values()].map((r) => ({ ...r, in_loads: r.in_loads.size, out_loads: r.out_loads.size, net: r.in_units - r.out_units }))
+      .sort((a, b) => (b.in_units + b.out_units) - (a.in_units + a.out_units) || a.vendor.localeCompare(b.vendor));
+  }
+  const VENDOR_COLS = () => [["vendor", "Vendor"], ["in_loads", "Loads In"], ["in_units", cap(units()) + " In"], ["in_qty", "Qty In"],
+    ["out_loads", "Loads Out"], ["out_units", cap(units()) + " Out"], ["out_qty", "Qty Out"], ["net", "Net"], ["first", "First"], ["last", "Last"]];
+  function renderVendorChips() {
+    const box = $("txVendors"); if (!box) return;
+    $("txVendorsBtn").hidden = !brandsOn();
+    const rows = (S.tx && S.tx.by_vendor) || [];
+    box.hidden = !brandsOn() || !rows.length;
+    if (box.hidden) return;
+    box.innerHTML = `<button type="button" class="vpick${S.vendor ? "" : " on"}" data-vendor="">All vendors</button>` + rows.map((r) =>
+      `<button type="button" class="vpick${vkey(S.vendor) === vkey(r.vendor) ? " on" : ""}" data-vendor="${esc(r.vendor)}" style="--v:${vcolor(r.vendor)}">
+        <i></i><b>${esc(vname(r.vendor))}</b><span>${num(r.inbound_units)} in &middot; ${num(r.outbound_units)} out</span></button>`).join("");
   }
 
   function setView(v) {
@@ -599,11 +668,23 @@
       <div class="tx-box out"><h3>Outbound</h3><p><strong>${num(T.outbound_loads)}</strong> loads &middot; <strong>${num(T.outbound_pallets)}</strong> ${units()} &middot; qty <strong>${num(T.outbound_qty)}</strong></p></div>`;
 
     const f = S.party, data = filtered();
-    $("txFilter").hidden = !f || S.txView === "partners";
+    $("txFilter").hidden = !f || S.txView === "partners" || S.txView === "vendors";
     if (f) $("txFilterText").textContent = `Showing ${f.direction.toLowerCase()} loads for ${f.party}: ${plural(data.loads.length, "load")}, ${plural(data.pallets.length, unit())}`;
     const q = $("txQ").value.trim();
     const range = `${fmtDate(t.from)} to ${fmtDate(t.to)}` + (q ? ` matching "${q}"` : "");
 
+    renderVendorChips();
+    if (S.txView === "vendors") {
+      const rows = vendorRows(), cols = VENDOR_COLS();
+      $("txTable").querySelector("thead").innerHTML = "<tr>" + cols.map(([k, l]) => `<th${k === "vendor" || k === "first" || k === "last" ? "" : ' class="r"'}>${l}</th>`).join("") + "</tr>";
+      $("txTable").querySelector("tbody").innerHTML = rows.length ? rows.map((r) => `<tr class="clickable" data-vendor-row="${esc(r.vendor)}" tabindex="0" title="Show this vendor's ${esc(units())}">
+          <td>${vchip(r.vendor)}</td><td class="r">${num(r.in_loads)}</td><td class="r"><strong>${num(r.in_units)}</strong></td><td class="r">${num(r.in_qty)}</td>
+          <td class="r">${num(r.out_loads)}</td><td class="r"><strong>${num(r.out_units)}</strong></td><td class="r">${num(r.out_qty)}</td>
+          <td class="r">${r.net > 0 ? "+" : ""}${num(r.net)}</td><td>${fmtDate(r.first)}</td><td>${fmtDate(r.last)}</td></tr>`).join("")
+        : `<tr><td class="empty" colspan="${cols.length}">No transactions in this date range.</td></tr>`;
+      $("txInfo").textContent = rows.length ? `${range}: ${plural(rows.length, "vendor")}. Select one to see its ${units()}.` : `${range}: nothing found.`;
+      return;
+    }
     if (S.txView === "partners") {
       const rows = partners(), max = Math.max(1, ...rows.map((r) => r.loads));
       $("txTable").querySelector("thead").innerHTML = "<tr>" + PARTY_COLS.map(([k, l]) => [k, k === "pallets" ? cap(units()) : l]).map(([k, l]) => `<th${NUM_KEYS.has(k) ? ' class="r"' : ""}>${l}</th>`).join("") + "<th></th></tr>";
@@ -629,6 +710,7 @@
       if (k === "direction") return `<td><span class="dir ${esc(r[k])}">${esc(r[k])}</span></td>`;
       if (k === "status") return `<td class="${r[k] === "Open" ? "status-open" : ""}">${esc(r[k] === "Open" ? "Open (not closed out)" : r[k])}</td>`;
       if (k === "items") return `<td class="wrap">${esc(r[k])}</td>`;
+      if (k === "vendor") return `<td>${vchip(r[k])}</td>`;
       if (k === "items_full") return `<td class="wrap items-full">${String(r[k] || "").split("\n").map(esc).join("<br>")}</td>`;
       return cell(k, r);
     }).join("") + "</tr>").join("")
@@ -682,6 +764,7 @@
          ["bays", "Bays"], ["oldest", "Oldest Received"]]
       : [["item_number", "Item #"], ["description", "Item Description"], ["category", "Category"], ["chassis", "Chassis"], ["pallets", cap(units())], ["qty", "Qty"],
          ["bays", "Bays"], ["oldest", "Oldest Received"], ["max_age", "Oldest Age (Days)"]];
+    if (brandsOn()) cols.splice(2, 0, ["vendor", "Vendor"]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, sheet(cols, S.itemRows || S.dash.items), "Item Summary");
     XLSX.writeFile(wb, `${C.fileBase} Item Summary ${stamp()}.xlsx`);
@@ -694,6 +777,7 @@
     if (keep) { S.party = keep; renderTx(); }
     const data = filtered(), wb = XLSX.utils.book_new();
     if (!keep) XLSX.utils.book_append_sheet(wb, sheet(PARTY_COLS, partners()), "By Shipper");
+    if (brandsOn()) XLSX.utils.book_append_sheet(wb, sheet(VENDOR_COLS(), vendorRows()), "By Vendor");
     XLSX.utils.book_append_sheet(wb, sheet(loadCols(), data.loads), "Loads");
     XLSX.utils.book_append_sheet(wb, sheet(palletCols(), data.pallets), cap(units()));
     const tag = [keep ? keep.party : "", $("txQ").value.trim()].filter(Boolean).join(" ");
@@ -831,6 +915,9 @@
   $("txTable").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-i]"); if (tr) pickParty(tr); });
   $("txTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-i]"); if (tr && e.key === "Enter") pickParty(tr); });
   $("txFilterClear").onclick = () => { S.party = null; renderTx(); };
+  $("txVendors").addEventListener("click", (e) => { const b = e.target.closest("[data-vendor]"); if (!b) return; S.vendor = b.dataset.vendor || null; renderTx(); });
+  $("txTable").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-vendor-row]"); if (!tr) return; S.vendor = tr.dataset.vendorRow; setView("pallets"); });
+  $("txTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-vendor-row]"); if (tr && e.key === "Enter") { S.vendor = tr.dataset.vendorRow; setView("pallets"); } });
   let txTimer = null;
   $("txQ").addEventListener("input", () => { clearTimeout(txTimer); txTimer = setTimeout(renderTx, 200); });
   setRange(7);
