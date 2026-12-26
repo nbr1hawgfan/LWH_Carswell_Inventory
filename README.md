@@ -65,6 +65,8 @@ and shows on hand, what other open requests already ask for, and mowers per 53' 
 - Backend: `supabase/sql/07_transfer_requests.sql`, edge function actions `tr_*`, cron `cust-transfer-tick` (5 min).
 
 ## Version
+3.1.1 (2026-12-25): Transactions looked empty when the browser filled a saved sign-in name into the search box. Search boxes
+  now refuse autofill, the PIN has its own sign-in form, and Transactions has a Clear search button.
 3.1.0 (2026-12-25): Transfer requests tab, LWH response page, transfer + shipped emails, transfer phone alerts.
 3.0.1 (2026-12-25): 4x6 tag: bay removed; Item # and Vendor get their own scannable Code 128 barcodes (`v3.tag.codes`).
 3.0.0 (2026-12-25): Carswell's own design language (`carswell.css` + `carswell.js`): navy sidebar with icon tabs (icon rail on

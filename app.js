@@ -675,6 +675,7 @@
     $("txFilter").hidden = !f || S.txView === "partners" || S.txView === "vendors";
     if (f) $("txFilterText").textContent = `Showing ${f.direction.toLowerCase()} loads for ${f.party}: ${plural(data.loads.length, "load")}, ${plural(data.pallets.length, unit())}`;
     const q = $("txQ").value.trim();
+    $("txQClear").hidden = !q;
     const range = `${fmtDate(t.from)} to ${fmtDate(t.to)}` + (q ? ` matching "${q}"` : "");
 
     renderVendorChips();
@@ -718,7 +719,7 @@
       if (k === "items_full") return `<td class="wrap items-full">${String(r[k] || "").split("\n").map(esc).join("<br>")}</td>`;
       return cell(k, r);
     }).join("") + "</tr>").join("")
-      : `<tr><td class="empty" colspan="${cols.length + (ph ? 1 : 0)}">No ${loads ? "loads" : units()} in this date range.</td></tr>`;
+      : `<tr><td class="empty" colspan="${cols.length + (ph ? 1 : 0)}">No ${loads ? "loads" : units()} ${q ? "match this search" : "in this date range"}.</td></tr>`;
     $("txInfo").textContent = rows.length || !q
       ? `${range}: ${plural(rows.length, loads ? "load" : unit())}`
       : `${range}: nothing found. Try part of the number, or widen the dates.`;
@@ -925,6 +926,14 @@
   $("txTable").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-vendor-row]"); if (!tr) return; S.vendor = tr.dataset.vendorRow; setView("pallets"); });
   $("txTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-vendor-row]"); if (tr && e.key === "Enter") { S.vendor = tr.dataset.vendorRow; setView("pallets"); } });
   let txTimer = null;
+  $("txQClear").onclick = () => { $("txQ").value = ""; renderTx(); };
+  // Browsers drop saved sign-in names into search boxes, which silently filters the lists.
+  // They skip read-only boxes, so an empty search box stays read-only until someone goes to use it.
+  document.querySelectorAll("input[data-nofill]").forEach((el) => {
+    const lock = () => { if (!el.value) el.readOnly = true; }, unlock = () => { el.readOnly = false; };
+    lock();
+    el.addEventListener("pointerdown", unlock); el.addEventListener("focus", unlock); el.addEventListener("blur", lock);
+  });
   $("txQ").addEventListener("input", () => { clearTimeout(txTimer); txTimer = setTimeout(renderTx, 200); });
   setRange(7);
 

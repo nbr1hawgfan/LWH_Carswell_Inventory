@@ -47,7 +47,7 @@
   function addDialog(preset) {
     openModal(preset ? `Give ${preset.name} access again` : "Add a user", `
       <div class="field"><label for="uName">Name</label>
-        <input id="uName" type="text" maxlength="60" value="${esc(preset ? preset.name : "")}" ${preset ? "readonly" : ""} placeholder="First and last name"></div>
+        <input id="uName" type="text" autocomplete="off" maxlength="60" value="${esc(preset ? preset.name : "")}" ${preset ? "readonly" : ""} placeholder="First and last name"></div>
       <div class="field"><label for="uRole">Role</label><select id="uRole">${roleOptions(preset ? preset.role : "customer")}</select>${roleHelp}</div>
       ${pinField("uPin", "PIN")}
       ${pinField("uPin2", "Type the PIN again")}

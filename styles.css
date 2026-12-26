@@ -579,3 +579,6 @@ body.scanning{overflow:hidden}
 .alert-opt input{width:22px;height:22px}
 .warn-line{border-left:5px solid var(--amber,#B4530A);background:var(--amber-tint,#FFEBD8);padding:10px 12px}
 .ok-line{border-left:5px solid var(--good,#2E7D32);background:var(--good-tint,#E6F2E2);padding:10px 12px}
+
+/* Holds the saved sign-in name for password managers; never seen */
+.login-card input.pm-user{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
